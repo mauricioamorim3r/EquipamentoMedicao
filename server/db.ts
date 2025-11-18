@@ -17,12 +17,21 @@ const isRender = process.env.RENDER === 'true' || process.env.DATABASE_URL?.incl
 const poolConfig = {
   connectionString: process.env.DATABASE_URL,
   ssl: (isProduction || isRender) ? { rejectUnauthorized: false } : false,
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  max: 10, // Reduzido para evitar sobrecarga no Neon free tier
+  idleTimeoutMillis: 60000, // Aumentado para 60s
+  connectionTimeoutMillis: 10000, // Aumentado para 10s
+  keepAlive: true, // Mantém conexão ativa
+  keepAliveInitialDelayMillis: 10000,
 };
 
 export const pool = new Pool(poolConfig);
+
+// Handler para erros de pool
+pool.on('error', (err) => {
+  console.error('Unexpected error on idle client', err);
+  // Não mata o processo, apenas loga o erro
+});
+
 export const db = drizzle(pool, { schema });
 
 // Log de configuração

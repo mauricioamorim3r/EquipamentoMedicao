@@ -70,4 +70,30 @@ app.use((req, res, next) => {
       log(`🌐 Application URL: ${process.env.APP_URL || `http://localhost:${port}`}`);
     }
   });
+
+  // Graceful shutdown
+  const shutdown = async (signal: string) => {
+    log(`${signal} received, closing server gracefully...`);
+    server.close(async () => {
+      log('HTTP server closed');
+      try {
+        const { pool } = await import('./db');
+        await pool.end();
+        log('Database pool closed');
+        process.exit(0);
+      } catch (err) {
+        console.error('Error during shutdown:', err);
+        process.exit(1);
+      }
+    });
+
+    // Force close after 10 seconds
+    setTimeout(() => {
+      log('Forcing shutdown after timeout');
+      process.exit(1);
+    }, 10000);
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 })();
