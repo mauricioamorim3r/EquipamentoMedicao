@@ -1,7 +1,7 @@
 import 'dotenv/config';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import { Pool, neonConfig } from '@neondatabase/serverless';
-import ws from 'ws';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import pkg from 'pg';
+const { Pool } = pkg;
 import * as schema from "../shared/schema";
 
 if (!process.env.DATABASE_URL) {
@@ -10,22 +10,36 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Configuração para usar WebSocket no Node.js
-neonConfig.webSocketConstructor = ws;
+// Detectar se é Neon ou Render Postgres
+const isNeon = process.env.DATABASE_URL.includes('neon.tech');
+const isProduction = process.env.NODE_ENV === 'production';
 
-// Pool otimizado para Neon
-const pool = new Pool({ 
+// Configuração otimizada baseada no provedor
+const poolConfig: any = {
   connectionString: process.env.DATABASE_URL,
-  max: 1, // Neon serverless funciona melhor com conexões únicas
-});
+  max: isNeon ? 1 : 5, // Neon funciona melhor com menos conexões
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
+};
 
+// SSL apenas em produção
+if (isProduction) {
+  poolConfig.ssl = { rejectUnauthorized: false };
+}
+
+export const pool = new Pool(poolConfig);
+
+// Handler para erros de pool
 pool.on('error', (err) => {
   console.error('Unexpected error on idle client', err);
 });
 
 export const db = drizzle(pool, { schema });
-export { pool };
 
 // Log de configuração
+const dbProvider = isNeon ? 'Neon' : 'Render Postgres';
 console.log(`🗄️ Database configured for ${process.env.NODE_ENV || 'development'} mode`);
-console.log('🔒 Using Neon Serverless driver with WebSocket');
+console.log(`� Provider: ${dbProvider} (max connections: ${poolConfig.max})`);
+if (poolConfig.ssl) {
+  console.log('🔒 SSL connection enabled');
+}
