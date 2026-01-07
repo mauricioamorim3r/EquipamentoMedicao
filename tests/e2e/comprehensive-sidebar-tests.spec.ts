@@ -37,7 +37,7 @@ const SIDEBAR_ROUTES = [
 
 // Helper: Aguarda carregamento completo da página
 async function waitForPageLoad(page: Page) {
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(500); // Aguarda animações
 }
 
@@ -350,11 +350,11 @@ test.describe('TESTE DE FORMULÁRIOS E INTEGRAÇÃO COM BD', () => {
         const inputs = await getAllFormInputs(page);
         console.log(`  📊 Total de campos: ${inputs.length}`);
 
-        // Verificar campos de relacionamento (Polo, Campo)
+        // Verificar campos de relacionamento (Local, Campo)
         const poloField = await page.locator('select[name*="polo"]').first().isVisible().catch(() => false);
         const campoField = await page.locator('select[name*="campo"]').first().isVisible().catch(() => false);
 
-        if (poloField) console.log(`  ✅ Campo Polo encontrado (FK)`);
+        if (poloField) console.log(`  ✅ Campo Local encontrado (FK)`);
         if (campoField) console.log(`  ✅ Campo Campo encontrado (FK)`);
 
         await page.keyboard.press('Escape');

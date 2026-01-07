@@ -520,11 +520,11 @@ export const PLANO_CALIBRACOES_TEMPLATE = {
 
   fieldMapping: {
     "Equipamento ID*": "equipamentoId",
-    "Data Última Calibração": "dataUltimaCalibracao",
-    "Data Próxima Calibração*": "dataProximaCalibracao",
+    "Data Última Calibração": "dataUltimaCalibracão",
+    "Data Próxima Calibração*": "dataProximaCalibracão",
     "Dias Para Vencer": "diasParaVencer",
     "Status Calibração*": "statusCalibracao",
-    "Certificado Calibração": "certificadoCalibracao",
+    "Certificado Calibração": "certificadoCalibracão",
     "Laboratório": "laboratorio",
     "Responsável Técnico": "responsavelTecnico",
     "Observações": "observacoes"

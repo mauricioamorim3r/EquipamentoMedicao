@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Execução de Calibrações', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/execucao-calibracoes');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('deve carregar a página de execução de calibrações', async ({ page }) => {

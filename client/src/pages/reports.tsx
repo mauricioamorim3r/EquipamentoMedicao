@@ -194,10 +194,10 @@ export default function Reports() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Select value={selectedPolo} onValueChange={setSelectedPolo}>
               <SelectTrigger data-testid="filter-polo">
-                <SelectValue placeholder="Todos os Polos" />
+                <SelectValue placeholder="Todos os Locais" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Polos</SelectItem>
+                <SelectItem value="all">Todos os Locais</SelectItem>
                 {polos?.map((polo: any) => (
                   <SelectItem key={polo.id} value={polo.id.toString()}>
                     {polo.sigla} - {polo.nome}
@@ -332,11 +332,11 @@ export default function Reports() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Relatório por Polo</CardTitle>
+                <CardTitle>Relatório por Local</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground mb-4">
-                  Análise detalhada de conformidade por polo de produção
+                  Análise detalhada de conformidade por local de produção
                 </p>
                 <div className="space-y-3">
                   {dashboardStats?.polosDistribution?.slice(0, 3).map((polo: any, index: number) => (

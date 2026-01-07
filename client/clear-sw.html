@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clear Service Worker</title>
+</head>
+<body>
+  <h1>Clearing Service Workers...</h1>
+  <p id="status">Please wait...</p>
+  <script>
+    async function clearServiceWorkers() {
+      const statusEl = document.getElementById('status');
+
+      try {
+        // Unregister all service workers
+        const registrations = await navigator.serviceWorker.getRegistrations();
+
+        if (registrations.length === 0) {
+          statusEl.textContent = 'No service workers found.';
+        } else {
+          for (let registration of registrations) {
+            await registration.unregister();
+            console.log('Unregistered:', registration);
+          }
+          statusEl.textContent = `✓ Cleared ${registrations.length} service worker(s)!`;
+        }
+
+        // Clear all caches
+        const cacheNames = await caches.keys();
+        for (let name of cacheNames) {
+          await caches.delete(name);
+        }
+
+        statusEl.textContent += `\n✓ Cleared ${cacheNames.length} cache(s)!`;
+        statusEl.textContent += '\n\n✓ All cleared! You can close this tab and reload the main app.';
+
+      } catch (error) {
+        statusEl.textContent = '✗ Error: ' + error.message;
+      }
+    }
+
+    clearServiceWorkers();
+  </script>
+</body>
+</html>

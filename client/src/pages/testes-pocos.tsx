@@ -333,10 +333,10 @@ export default function TestesPocos() {
             
             <Select value={selectedPolo} onValueChange={setSelectedPolo}>
               <SelectTrigger className="w-48">
-                <SelectValue placeholder="Todos os Polos" />
+                <SelectValue placeholder="Todos os Locais" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Polos</SelectItem>
+                <SelectItem value="all">Todos os Locais</SelectItem>
                 {polos.map((polo: any) => (
                   <SelectItem key={polo.id} value={polo.id.toString()}>
                     {polo.sigla} - {polo.nome}
@@ -404,7 +404,7 @@ export default function TestesPocos() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Polo</TableHead>
+                    <TableHead>Local</TableHead>
                     <TableHead>Instalação</TableHead>
                     <TableHead>Poço</TableHead>
                     <TableHead>Último Teste</TableHead>

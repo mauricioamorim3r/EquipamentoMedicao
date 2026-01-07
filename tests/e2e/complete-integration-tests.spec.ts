@@ -6,7 +6,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
     test('deve carregar e validar todos os elementos', async ({ page }) => {
       console.log('\n🏠 === DASHBOARD ===');
       await page.goto('/');
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(2000);
 
       // Verificar cards de estatísticas
@@ -25,7 +25,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
     test('deve testar todos os botões e integração com DB', async ({ page }) => {
       console.log('\n⚙️ === EQUIPAMENTOS ===');
       await page.goto('/equipamentos');
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(2000);
 
       // 1. Botão Adicionar Equipamento
@@ -62,11 +62,11 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
       console.log(`  ✓ Filtros disponíveis: ${selectCount}`);
       
       if (selectCount > 0) {
-        // Testar filtro de polo (dados do DB)
+        // Testar filtro de local (dados do DB)
         const poloSelect = selects.first();
         const options = await poloSelect.locator('option').count();
-        console.log(`  ✓ Opções no filtro de Polo: ${options}`);
-        expect(options).toBeGreaterThan(1); // Pelo menos "Todos" + 1 polo
+        console.log(`  ✓ Opções no filtro de Local: ${options}`);
+        expect(options).toBeGreaterThan(1); // Pelo menos "Todos" + 1 local
       }
 
       // 3. Buscar equipamento
@@ -112,7 +112,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
     test('deve testar funcionalidades e integração', async ({ page }) => {
       console.log('\n📅 === CALIBRAÇÕES ===');
       await page.goto('/calibracoes');
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(2000);
 
       // 1. Botão Agendar Calibração
@@ -167,7 +167,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
     test('deve testar funcionalidades', async ({ page }) => {
       console.log('\n🔧 === EXECUÇÃO DE CALIBRAÇÕES ===');
       await page.goto('/execucao-calibracoes');
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(2000);
 
       // 1. Filtro de equipamento
@@ -221,7 +221,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
       const link = page.locator('a[href*="instalac"]');
       if (await link.count() > 0) {
         await link.first().click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('domcontentloaded');
         await page.waitForTimeout(2000);
 
         // 1. Botão Adicionar
@@ -235,11 +235,11 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
           await expect(modal).toBeVisible();
           console.log('  ✓ Modal de instalação abriu');
 
-          // Verificar select de Polo (integração DB)
+          // Verificar select de Local (integração DB)
           const poloSelect = modal.locator('select').first();
           if (await poloSelect.count() > 0) {
             const poloOptions = await poloSelect.locator('option').count();
-            console.log(`  ✓ Polos disponíveis: ${poloOptions}`);
+            console.log(`  ✓ Locais disponíveis: ${poloOptions}`);
             expect(poloOptions).toBeGreaterThan(0);
           }
 
@@ -268,7 +268,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
       const link = page.locator('a[href*="pontos-medicao"]');
       if (await link.count() > 0) {
         await link.first().click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('domcontentloaded');
         await page.waitForTimeout(2000);
 
         // Botão adicionar
@@ -303,7 +303,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
       const link = page.locator('a[href*="placa"], a[href*="orifice"]');
       if (await link.count() > 0) {
         await link.first().click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('domcontentloaded');
         await page.waitForTimeout(2000);
 
         // Botão adicionar
@@ -341,7 +341,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
       const link = page.locator('a[href*="valvulas"], a[href*="valves"]');
       if (await link.count() > 0) {
         await link.first().click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('domcontentloaded');
         await page.waitForTimeout(2000);
 
         const addButton = page.locator('button:has-text("Adicionar"), button:has-text("Nova")').first();
@@ -370,7 +370,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
       const link = page.locator('a[href*="notifica"]');
       if (await link.count() > 0) {
         await link.first().click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('domcontentloaded');
         await page.waitForTimeout(2000);
 
         // Verificar se há notificações (DB)
@@ -393,7 +393,7 @@ test.describe('Complete Integration Tests - All Sidebar Items', () => {
       const link = page.locator('a[href*="relatorio"]');
       if (await link.count() > 0) {
         await link.first().click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('domcontentloaded');
         await page.waitForTimeout(2000);
 
         // Verificar botões de relatório

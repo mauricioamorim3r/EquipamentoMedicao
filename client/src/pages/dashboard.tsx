@@ -126,7 +126,7 @@ export default function Dashboard() {
       {/* KPIs de Controle de Lacres */}
       <LacresKpiCards />
 
-      {/* Status de Calibrações e Distribuição por Polos */}
+      {/* Status de Calibrações e Distribuição por Locais */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Status de Calibrações */}
         <Card>
@@ -168,7 +168,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Distribuição por Polos */}
+        {/* Distribuição por Locais */}
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -228,7 +228,7 @@ export default function Dashboard() {
                     title="Filtrar período"
                     aria-label="Filtrar período"
                   >
-                    <option>Todos os Polos</option>
+                    <option>Todos os Locais</option>
                     <option>POL-RJ</option>
                     <option>POL-ES</option>
                     <option>POL-BA</option>

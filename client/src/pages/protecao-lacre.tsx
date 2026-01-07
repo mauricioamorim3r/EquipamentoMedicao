@@ -104,7 +104,7 @@ export default function ProtecaoLacre() {
     queryKey: ["polos"],
     queryFn: async () => {
       const response = await fetch("/api/polos");
-      if (!response.ok) throw new Error("Erro ao buscar polos");
+      if (!response.ok) throw new Error("Erro ao buscar locais");
       return response.json();
     },
     staleTime: 1000, // 1 segundo
@@ -799,7 +799,7 @@ export default function ProtecaoLacre() {
                             name="poloId"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Polo</FormLabel>
+                                <FormLabel>Local</FormLabel>
                                 <Select 
                                   onValueChange={(value) => {
                                     const numValue = value ? parseInt(value) : undefined;
@@ -813,7 +813,7 @@ export default function ProtecaoLacre() {
                                 >
                                   <FormControl>
                                     <SelectTrigger>
-                                      <SelectValue placeholder="Selecione o polo" />
+                                      <SelectValue placeholder="Selecione o local" />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
@@ -1124,7 +1124,7 @@ export default function ProtecaoLacre() {
                               name="poloId"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Polo</FormLabel>
+                                  <FormLabel>Local</FormLabel>
                                   <Select 
                                     onValueChange={(value) => {
                                       const numValue = value ? parseInt(value) : undefined;
@@ -1138,7 +1138,7 @@ export default function ProtecaoLacre() {
                                   >
                                     <FormControl>
                                       <SelectTrigger>
-                                        <SelectValue placeholder="Selecione o polo" />
+                                        <SelectValue placeholder="Selecione o local" />
                                       </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>

@@ -3,18 +3,18 @@ import { test, expect } from '@playwright/test';
 test.describe('Gestão de Equipamentos', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('deve carregar a página de equipamentos', async ({ page }) => {
     await expect(page.locator('h1, h2').filter({ hasText: 'Equipamentos' })).toBeVisible();
   });
 
-  test('deve filtrar equipamentos por polo', async ({ page }) => {
+  test('deve filtrar equipamentos por local', async ({ page }) => {
     // Aguardar carregamento
     await page.waitForTimeout(1000);
     
-    // Clicar no select de polo
+    // Clicar no select de local
     const poloSelect = page.locator('select').first();
     if (await poloSelect.count() > 0) {
       await poloSelect.selectOption({ index: 1 });

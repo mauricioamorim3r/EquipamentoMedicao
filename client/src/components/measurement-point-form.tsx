@@ -15,7 +15,7 @@ import { Card, CardContent } from "@/components/ui/card";
 const measurementPointSchema = z.object({
   tag: z.string().min(1, "TAG é obrigatório"),
   nome: z.string().min(1, "Nome é obrigatório"),
-  poloId: z.string().min(1, "Polo é obrigatório"),
+  poloId: z.string().min(1, "Local é obrigatório"),
   instalacaoId: z.string().min(1, "Instalação é obrigatória"),
   classificacao: z.string().optional(),
   localizacao: z.string().optional(),
@@ -230,11 +230,11 @@ export default function MeasurementPointForm({
                     name="poloId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Polo *</FormLabel>
+                        <FormLabel>Local *</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Selecione o polo" />
+                              <SelectValue placeholder="Selecione o local" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>

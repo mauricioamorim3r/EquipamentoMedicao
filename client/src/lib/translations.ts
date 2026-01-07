@@ -76,7 +76,7 @@ export const translations = {
     addFirstEquipment: 'Adicione o primeiro equipamento para começar',
     equipmentDetails: 'Detalhes do Equipamento',
     advancedFilters: 'Filtros Avançados',
-    allPoles: 'Todos os Polos',
+    allPoles: 'Todos os Locais',
     allInstallations: 'Todas as Instalações',
     allStatus: 'Todos os Status',
 
@@ -141,7 +141,7 @@ export const translations = {
     
     // Dashboard specific
     calibrationStatus: 'Status de Calibrações',
-    poleDistribution: 'Distribuição por Polos',
+    poleDistribution: 'Distribuição por Locais',
     criticalEquipments: 'Equipamentos Críticos',
     quickActions: 'Ações Rápidas',
     seeAll: 'Ver todos',
@@ -187,10 +187,10 @@ export const translations = {
     serie: 'Série',
     violatedOn: 'Violado em',
     sealViolated: 'Lacre violado em',
-    pole: 'Polo',
+    pole: 'Local',
     field: 'Campo',
     installation: 'Instalação',
-    selectPole: 'Selecione o polo',
+    selectPole: 'Selecione o local',
     selectField: 'Selecione o campo', 
     selectInstallation: 'Selecione a instalação',
     selectSealLocation: 'Selecione o local',

@@ -250,7 +250,7 @@ export default function WellTestForm({ test, onClose, onSuccess }: WellTestFormP
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="poloId">Polo *</Label>
+                  <Label htmlFor="poloId">Local *</Label>
                   <Select
                     value={watch("poloId")?.toString() || ""}
                     onValueChange={(value) => {
@@ -260,7 +260,7 @@ export default function WellTestForm({ test, onClose, onSuccess }: WellTestFormP
                     }}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione o polo" />
+                      <SelectValue placeholder="Selecione o local" />
                     </SelectTrigger>
                     <SelectContent>
                       {polos.map((polo: any) => (

@@ -1,7 +1,13 @@
 import { db } from "../db";
-import { polos, campos, instalacoes, equipamentos, pontosMedicao, trechosRetos, placasOrificio, valvulas } from "../../shared/schema";
+import { polos, campos, instalacoes, equipamentos, pontosMedicao, trechosRetos, placasOrificio, valvulas } from "../schema";
 
 export async function seedDatabase() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_SEED_PROD !== 'true') {
+    throw new Error(
+      "Seeding bloqueado em produção. Defina ALLOW_SEED_PROD=true para permitir explicitamente.",
+    );
+  }
+
   console.log("🌱 Inserindo dados de exemplo...");
 
   try {
@@ -235,37 +241,25 @@ export async function seedDatabase() {
         numeroSerie: "VL001-2024",
         equipamentoId: equipamentosData[0].id,
         instalacaoId: instalacoesData[0].id,
-        tag: "VL-GAS-001-BUZ",
-        nome: "Válvula de Bloqueio Gás Principal",
+        tagValvula: "VL-GAS-001-BUZ",
         tipoValvula: "Bloqueio",
         fabricante: "Cameron",
         modelo: "DB-600-DN200",
-        classe: "600",
-        material: "AISI 316L",
         diametroNominal: 200,
-        diametroEntrada: 200,
-        diametroSaida: 200,
-        coeficienteDescarga: 0.95,
         observacao: "Válvula principal de bloqueio na linha de gás",
-        status: "ativo"
+        statusOperacional: "operacional"
       },
       {
         numeroSerie: "VL002-2024", 
         equipamentoId: equipamentosData[2].id,
         instalacaoId: instalacoesData[1].id,
-        tag: "VL-OIL-001-MAR",
-        nome: "Válvula de Controle Óleo Principal",
+        tagValvula: "VL-OIL-001-MAR",
         tipoValvula: "Controle",
         fabricante: "Fisher",
         modelo: "ED-900-DN150",
-        classe: "900",
-        material: "AISI 316L",
         diametroNominal: 150,
-        diametroEntrada: 150,
-        diametroSaida: 150,
-        coeficienteDescarga: 0.92,
         observacao: "Válvula de controle de fluxo na linha de óleo",
-        status: "ativo"
+        statusOperacional: "operacional"
       }
     ] as any).returning();
 

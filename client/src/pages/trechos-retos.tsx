@@ -18,15 +18,15 @@ import type { TrechoReto, Equipamento } from "@shared/schema";
 export default function TrechosRetos() {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedEquipment, setSelectedEquipment] = useState<string>("");
+  const [selectedEquipment, setSelectedEquipment] = useState<string>("all");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState(false);
   const [editingTrechoReto, setEditingTrechoReto] = useState<TrechoReto | null>(null);
 
   // Advanced filters
-  const [selectedDiametroNominal, setSelectedDiametroNominal] = useState<string>("");
-  const [selectedMaterial, setSelectedMaterial] = useState<string>("");
-  const [selectedComprimento, setSelectedComprimento] = useState<string>("");
+  const [selectedDiametroNominal, setSelectedDiametroNominal] = useState<string>("all");
+  const [selectedMaterial, setSelectedMaterial] = useState<string>("all");
+  const [selectedComprimento, setSelectedComprimento] = useState<string>("all");
 
   const { toast } = useToast();
 
@@ -48,21 +48,21 @@ export default function TrechosRetos() {
       trecho.numeroSerie.toLowerCase().includes(searchTerm.toLowerCase()) ||
       trecho.tipoAco?.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesEquipment = !selectedEquipment || trecho.equipamentoId.toString() === selectedEquipment;
-    const matchesDiametro = !selectedDiametroNominal || trecho.diametroNominal?.toString() === selectedDiametroNominal;
-    const matchesMaterial = !selectedMaterial || trecho.tipoAco === selectedMaterial;
-    const matchesComprimento = !selectedComprimento || trecho.comprimentoMontante === selectedComprimento;
+    const matchesEquipment = !selectedEquipment || selectedEquipment === 'all' || trecho.equipamentoId.toString() === selectedEquipment;
+    const matchesDiametro = !selectedDiametroNominal || selectedDiametroNominal === 'all' || trecho.diametroNominal?.toString() === selectedDiametroNominal;
+    const matchesMaterial = !selectedMaterial || selectedMaterial === 'all' || trecho.tipoAco === selectedMaterial;
+    // Removed 'comprimentoMontante' filter - field does not exist in schema
 
-    return matchesSearch && matchesEquipment && matchesDiametro && matchesMaterial && matchesComprimento;
+    return matchesSearch && matchesEquipment && matchesDiametro && matchesMaterial;
   }) || [];
 
   const clearAdvancedFilters = () => {
-    setSelectedDiametroNominal("");
-    setSelectedMaterial("");
-    setSelectedComprimento("");
+    setSelectedDiametroNominal("all");
+    setSelectedMaterial("all");
+    setSelectedComprimento("all");
   };
 
-  const hasActiveAdvancedFilters = !!(selectedDiametroNominal || selectedMaterial || selectedComprimento);
+  const hasActiveAdvancedFilters = selectedDiametroNominal !== 'all' || selectedMaterial !== 'all' || selectedComprimento !== 'all';
 
   const getInspectionStatusBadge = (dataInspecao?: string) => {
     if (!dataInspecao) {
@@ -273,7 +273,7 @@ export default function TrechosRetos() {
                       <SelectValue placeholder="Todos os diâmetros" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="50">50mm</SelectItem>
                       <SelectItem value="75">75mm</SelectItem>
                       <SelectItem value="100">100mm</SelectItem>
@@ -292,7 +292,7 @@ export default function TrechosRetos() {
                       <SelectValue placeholder="Todos os materiais" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="Aço Carbono">Aço Carbono</SelectItem>
                       <SelectItem value="Aço Inox 304">Aço Inox 304</SelectItem>
                       <SelectItem value="Aço Inox 316">Aço Inox 316</SelectItem>
@@ -308,7 +308,7 @@ export default function TrechosRetos() {
                       <SelectValue placeholder="Todos os comprimentos" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="5D">5D</SelectItem>
                       <SelectItem value="10D">10D</SelectItem>
                       <SelectItem value="15D">15D</SelectItem>

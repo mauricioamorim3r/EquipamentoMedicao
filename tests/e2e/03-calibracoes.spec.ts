@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Gestão de Calibrações', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/calibracoes');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('deve carregar a página de calibrações', async ({ page }) => {
@@ -29,10 +29,10 @@ test.describe('Gestão de Calibrações', () => {
     }
   });
 
-  test('deve filtrar calibrações por polo', async ({ page }) => {
+  test('deve filtrar calibrações por local', async ({ page }) => {
     await page.waitForTimeout(1000);
     
-    // Procurar select de polo
+    // Procurar select de local
     const poloSelects = page.locator('select');
     
     if (await poloSelects.count() > 0) {

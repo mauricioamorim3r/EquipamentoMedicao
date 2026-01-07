@@ -2,14 +2,24 @@
 import pg from 'pg';
 const { Client } = pg;
 
-const DATABASE_URL = "postgresql://sgm_user:7NQ9lj8B2JZeikYGT7DyLGlFNSBDM12d@dpg-d3eh5infte5s73cintpg-a.oregon-postgres.render.com:5432/sgm_production";
+const DATABASE_URL = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
+
+if (!DATABASE_URL) {
+  console.error('❌ DATABASE_URL não definido. Configure DATABASE_URL (ou TEST_DATABASE_URL) no ambiente.');
+  process.exit(1);
+}
 
 async function testConnection() {
   console.log('🔍 Testando conexão com banco...');
-  
+
+  const url = new URL(DATABASE_URL);
+  const dbLabel = `${url.hostname}${url.pathname}`;
+  console.log('📌 Alvo:', dbLabel);
+
+  const shouldUseSsl = url.protocol.startsWith('postgres') && url.hostname !== 'localhost';
   const client = new Client({
     connectionString: DATABASE_URL,
-    ssl: { rejectUnauthorized: false }
+    ...(shouldUseSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 
   try {

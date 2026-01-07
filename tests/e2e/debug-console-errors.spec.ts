@@ -26,7 +26,7 @@ test.describe('Debug - Console Errors Investigation', () => {
   test('Dashboard - verificar erros ao carregar', async ({ page }) => {
     console.log('\n=== NAVEGANDO PARA DASHBOARD ===');
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     console.log('\n📊 ERROS NO DASHBOARD:');
@@ -38,7 +38,7 @@ test.describe('Debug - Console Errors Investigation', () => {
   test('Equipamentos - abrir modal de novo equipamento', async ({ page }) => {
     console.log('\n=== NAVEGANDO PARA EQUIPAMENTOS ===');
     await page.goto('/equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(2000);
 
     console.log('\n📦 ERROS INICIAIS EM EQUIPAMENTOS:');
@@ -68,7 +68,7 @@ test.describe('Debug - Console Errors Investigation', () => {
   test('Equipamentos - abrir modal de detalhes', async ({ page }) => {
     console.log('\n=== TESTANDO MODAL DE DETALHES ===');
     await page.goto('/equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(2000);
 
     consoleErrors = [];
@@ -104,7 +104,7 @@ test.describe('Debug - Console Errors Investigation', () => {
   test('Calibrações - abrir modal de agendamento', async ({ page }) => {
     console.log('\n=== TESTANDO MODAL DE CALIBRAÇÃO ===');
     await page.goto('/calibracoes');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(2000);
 
     consoleErrors = [];
@@ -128,7 +128,7 @@ test.describe('Debug - Console Errors Investigation', () => {
   test('Execução de Calibrações - abrir modal de execução', async ({ page }) => {
     console.log('\n=== TESTANDO MODAL DE EXECUÇÃO ===');
     await page.goto('/execucao-calibracoes');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(2000);
 
     consoleErrors = [];
@@ -155,7 +155,7 @@ test.describe('Debug - Console Errors Investigation', () => {
     const instalacoesLink = page.locator('a[href*="instalac"]');
     if (await instalacoesLink.count() > 0) {
       await instalacoesLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(2000);
 
       consoleErrors = [];

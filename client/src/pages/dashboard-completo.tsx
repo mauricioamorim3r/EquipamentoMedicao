@@ -243,15 +243,15 @@ export default function DashboardCompleto() {
     if (!equipments) return [];
 
     return equipments.map((eq: EquipmentWithCalibration) => {
-      const diasAteProxima = eq.proximaCalibracao
-        ? Math.floor((new Date(eq.proximaCalibracao).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
+      const diasAteProxima = eq.dataProximaCalibracão
+        ? Math.floor((new Date(eq.dataProximaCalibracão).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
         : 0;
 
       return {
         ...eq,
         custoCalibracaoEstimado: 0, // Não disponível
         diasOperacao: diasAteProxima > 0 ? Math.abs(diasAteProxima) : 0,
-        eficienciaOperacional: eq.statusOperacional === 'Em Operação' ? 100 : 0,
+        eficienciaOperacional: eq.statusCalibracao === 'ok' ? 100 : 0,
         manutencoesPrevistas: 0, // Não disponível
         polo: polos?.find((p: any) => p.id === eq.poloId)?.sigla || 'N/A',
         instalacao: instalacoes?.find((i: any) => i.id === eq.instalacaoId)?.sigla || 'N/A'
@@ -393,7 +393,7 @@ export default function DashboardCompleto() {
                 <p className="text-sm font-medium text-purple-700">Total de Ativos</p>
                 <p className="text-3xl font-bold text-purple-900">{metrics?.totalAssets}</p>
                 <p className="text-xs text-purple-600 mt-1">
-                  Polos, Instalações e Pontos
+                  Locais, Instalações e Pontos
                 </p>
               </div>
               <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
@@ -408,7 +408,7 @@ export default function DashboardCompleto() {
         <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
           <TabsTrigger value="trends">Tendências</TabsTrigger>
-          <TabsTrigger value="polos">Por Polo</TabsTrigger>
+          <TabsTrigger value="polos">Por Local</TabsTrigger>
           <TabsTrigger value="financial">Financeiro</TabsTrigger>
           <TabsTrigger value="drilldown">Drill-Down</TabsTrigger>
           <TabsTrigger value="schedule">Cronograma</TabsTrigger>
@@ -747,7 +747,7 @@ export default function DashboardCompleto() {
                     <tr className="border-b">
                       <th className="text-left p-2">TAG</th>
                       <th className="text-left p-2">Nome</th>
-                      <th className="text-left p-2">Polo</th>
+                      <th className="text-left p-2">Local</th>
                       <th className="text-left p-2">Instalação</th>
                       <th className="text-left p-2">Status</th>
                       <th className="text-left p-2">Dias p/ Vencer</th>

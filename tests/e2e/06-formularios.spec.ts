@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Formulários e Validações', () => {
   test('formulário de equipamento - validação de campos obrigatórios', async ({ page }) => {
     await page.goto('/equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(1000);
     
     // Clicar em adicionar equipamento
@@ -29,7 +29,7 @@ test.describe('Formulários e Validações', () => {
 
   test('formulário de calibração - preencher campos', async ({ page }) => {
     await page.goto('/calibracoes');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(1000);
     
     // Clicar em agendar calibração
@@ -73,7 +73,7 @@ test.describe('Formulários e Validações', () => {
 
   test('busca e filtros - interação completa', async ({ page }) => {
     await page.goto('/equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(1000);
     
     // Campo de busca

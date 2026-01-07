@@ -124,7 +124,7 @@ export default function WellCard({ well, onEdit, onBtpTest }: WellCardProps) {
             <div>
               <p className="flex items-center">
                 <MapPin className="w-3 h-3 mr-1" />
-                Polo: {well.poloId} | Instalação: {well.instalacaoId}
+                Local: {well.poloId} | Instalação: {well.instalacaoId}
               </p>
               <p>Frequência teste: {well.frequenciaTesteDias || 90} dias</p>
             </div>

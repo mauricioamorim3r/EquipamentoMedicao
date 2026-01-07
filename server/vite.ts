@@ -20,9 +20,17 @@ export function log(message: string, source = "express") {
 }
 
 export async function setupVite(app: Express, server: Server) {
+  const baseServerConfig = viteConfig.server ?? {};
+  const baseHmr =
+    typeof baseServerConfig.hmr === "object" && baseServerConfig.hmr !== null
+      ? baseServerConfig.hmr
+      : {};
+
   const serverOptions = {
+    ...baseServerConfig,
     middlewareMode: true,
-    hmr: { server },
+    // Ensure HMR uses the existing HTTP server (Express) while keeping configured ports.
+    hmr: { ...baseHmr, server },
     allowedHosts: true as const,
   };
 

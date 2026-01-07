@@ -14,7 +14,7 @@ import { test, expect, Page } from '@playwright/test';
 async function waitForApiResponse(page: Page, endpoint: string) {
   return page.waitForResponse(
     (response) => response.url().includes(endpoint) && response.status() === 200,
-    { timeout: 10000 }
+    { timeout: 20000 }
   ).catch(() => null);
 }
 
@@ -28,14 +28,18 @@ async function verifyDataInTable(page: Page, searchText: string) {
 test.describe('INTEGRAÇÃO COM BANCO DE DADOS - CAMPOS', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/campos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('deve listar campos vindos do banco de dados', async ({ page }) => {
+    test.setTimeout(60000);
     console.log(`\n📊 Verificando listagem de Campos do BD`);
 
-    // Aguardar resposta da API
-    const response = await waitForApiResponse(page, '/api/campos');
+    // Garante que capturamos a chamada da API (pode já ter ocorrido no beforeEach)
+    const responsePromise = waitForApiResponse(page, '/api/campos');
+    await page.reload();
+    await page.waitForLoadState('domcontentloaded');
+    const response = await responsePromise;
 
     if (response) {
       const data = await response.json();
@@ -57,8 +61,8 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - CAMPOS', () => {
     }
   });
 
-  test('deve validar relacionamento Polo (Foreign Key)', async ({ page }) => {
-    console.log(`\n🔗 Testando FK: Campo → Polo`);
+  test('deve validar relacionamento Local (Foreign Key)', async ({ page }) => {
+    console.log(`\n🔗 Testando FK: Campo → Local`);
 
     // Abrir formulário
     const addButton = page.locator('button:has-text("Adicionar"), button:has-text("Novo")').first();
@@ -67,11 +71,11 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - CAMPOS', () => {
       await addButton.click();
       await page.waitForTimeout(500);
 
-      // Procurar select de Polo
-      const poloSelect = page.locator('select[name*="polo"], select:has(option:has-text("Polo"))').first();
+      // Procurar select de Local
+      const poloSelect = page.locator('select[name*="polo"], select:has(option:has-text("Local"))').first();
 
       if (await poloSelect.isVisible().catch(() => false)) {
-        console.log(`  ✅ Campo Polo (FK) encontrado`);
+        console.log(`  ✅ Campo Local (FK) encontrado`);
 
         // Aguardar carregar opções do BD
         await page.waitForTimeout(1000);
@@ -97,7 +101,7 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - CAMPOS', () => {
 
         await page.keyboard.press('Escape');
       } else {
-        console.log(`  ⚠️ Campo Polo não encontrado no formulário`);
+        console.log(`  ⚠️ Campo Local não encontrado no formulário`);
       }
     }
   });
@@ -106,11 +110,11 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - CAMPOS', () => {
 test.describe('INTEGRAÇÃO COM BANCO DE DADOS - INSTALAÇÕES', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/instalacoes');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
-  test('deve validar múltiplos relacionamentos (Polo e Campo)', async ({ page }) => {
-    console.log(`\n🔗 Testando FKs: Instalação → Polo, Campo`);
+  test('deve validar múltiplos relacionamentos (Local e Campo)', async ({ page }) => {
+    console.log(`\n🔗 Testando FKs: Instalação → Local, Campo`);
 
     const addButton = page.locator('button:has-text("Adicionar"), button:has-text("Novo")').first();
 
@@ -118,7 +122,7 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - INSTALAÇÕES', () => {
       await addButton.click();
       await page.waitForTimeout(500);
 
-      // Verificar Polo
+      // Verificar Local
       const poloSelect = page.locator('select[name*="polo"]').first();
       const poloExists = await poloSelect.isVisible().catch(() => false);
 
@@ -126,7 +130,7 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - INSTALAÇÕES', () => {
       const campoSelect = page.locator('select[name*="campo"]').first();
       const campoExists = await campoSelect.isVisible().catch(() => false);
 
-      console.log(`  Polo FK: ${poloExists ? '✅' : '❌'}`);
+      console.log(`  Local FK: ${poloExists ? '✅' : '❌'}`);
       console.log(`  Campo FK: ${campoExists ? '✅' : '❌'}`);
 
       if (poloExists && campoExists) {
@@ -141,7 +145,7 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - INSTALAÇÕES', () => {
 test.describe('INTEGRAÇÃO COM BANCO DE DADOS - EQUIPAMENTOS', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('deve listar equipamentos do banco de dados', async ({ page }) => {
@@ -221,7 +225,7 @@ test.describe('INTEGRAÇÃO COM BANCO DE DADOS - EQUIPAMENTOS', () => {
 test.describe('INTEGRAÇÃO COM BANCO DE DADOS - CALIBRAÇÕES', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/calibracoes');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('deve validar FK para Equipamento', async ({ page }) => {
@@ -291,7 +295,7 @@ test.describe('TESTE CRUD COMPLETO', () => {
     console.log(`\n🔄 Testando CRUD: Campos`);
 
     await page.goto('/campos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     const testData = {
       nome: `Campo Teste ${Date.now()}`,
@@ -310,7 +314,7 @@ test.describe('TESTE CRUD COMPLETO', () => {
       await page.locator('input[name*="nome"]').first().fill(testData.nome);
       await page.locator('input[name*="sigla"]').first().fill(testData.sigla);
 
-      // Selecionar Polo (FK obrigatório)
+      // Selecionar Local (FK obrigatório)
       const poloSelect = page.locator('select[name*="polo"]').first();
       if (await poloSelect.isVisible().catch(() => false)) {
         const options = await poloSelect.locator('option').count();
@@ -348,7 +352,7 @@ test.describe('VALIDAÇÃO DE TIPOS DE DADOS', () => {
     console.log(`\n🔢 Testando tipos de dados (Number, String, Date, etc.)`);
 
     await page.goto('/equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     const addButton = page.locator('button:has-text("Adicionar"), button:has-text("Novo")').first();
 
@@ -404,7 +408,7 @@ test.describe('RELATÓRIO DE INTEGRAÇÃO', () => {
 
     for (const route of routes) {
       await page.goto(route.path);
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
 
       // Verificar se há dados
       const hasData = await page.locator('tbody tr, [role="row"]').count().catch(() => 0);

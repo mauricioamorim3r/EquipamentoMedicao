@@ -52,11 +52,6 @@ export default function Equipment() {
     refetchOnWindowFocus: false,
   });
 
-  // Debug: log dos dados
-  console.log("Equipamentos carregados:", equipamentos);
-  console.log("Loading:", equipmentLoading);
-  console.log("Error:", error);
-
   const { data: polos } = useQuery({
     queryKey: ["/api/polos"],
     queryFn: api.getPolos,
@@ -65,7 +60,6 @@ export default function Equipment() {
   const { data: instalacoes } = useQuery({
     queryKey: ["/api/instalacoes", selectedPolo],
     queryFn: () => selectedPolo ? api.getInstalacoes(parseInt(selectedPolo)) : api.getInstalacoes(),
-    enabled: !!selectedPolo,
   });
 
   // Mutations
@@ -101,11 +95,6 @@ export default function Equipment() {
 
     return matchesSearch && matchesPolo && matchesInstalacao && matchesStatus;
   }) || [];
-
-  // Debug filtros
-  console.log("Filtros ativos:", { searchTerm, selectedPolo, selectedInstalacao, selectedStatus });
-  console.log("Equipamentos filtrados:", filteredEquipments.length);
-  console.log("Dados dos equipamentos:", equipamentos?.map(eq => ({ tag: eq.tag, poloId: eq.poloId, status: eq.status, statusOperacional: eq.statusOperacional })));
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -397,7 +386,9 @@ export default function Equipment() {
                           <div>
                             <p className="flex items-center">
                               <MapPin className="w-3 h-3 mr-1" />
-                              Polo: {equipment.poloId} | Instalação: {equipment.instalacaoId}
+                              Local: {polos?.find((p: Polo) => p.id === equipment.poloId)?.sigla || equipment.poloId}
+                              {' | '}
+                              Instalação: {instalacoes?.find((i: Instalacao) => i.id === equipment.instalacaoId)?.sigla || equipment.instalacaoId}
                             </p>
                             {equipment.dataProximaCalibracão && (
                               <p className="flex items-center">

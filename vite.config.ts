@@ -26,6 +26,7 @@ export default defineConfig({
       "@shared": path.resolve(import.meta.dirname, "shared"),
       "@assets": path.resolve(import.meta.dirname, "attached_assets"),
     },
+    dedupe: ['react', 'react-dom'],
   },
   root: path.resolve(import.meta.dirname, "client"),
   build: {
@@ -68,7 +69,11 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
+    include: ['react', 'react-dom', 'wouter'],
+    exclude: [],
     force: true,
+    esbuildOptions: {
+      resolveExtensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
+    },
   },
-  cacheDir: '.vite',
 });

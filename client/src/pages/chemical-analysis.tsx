@@ -18,20 +18,20 @@ import type { PlanoColeta, AnaliseQuimica } from "@shared/schema";
 export default function ChemicalAnalysis() {
   const [activeTab, setActiveTab] = useState("collection-plans");
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState<string>("");
+  const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<PlanoColeta | null>(null);
   const [editingAnalise, setEditingAnalise] = useState<AnaliseQuimica | null>(null);
 
   // Advanced filters
-  const [selectedInstalacao, setSelectedInstalacao] = useState<string>("");
-  const [selectedCampo, setSelectedCampo] = useState<string>("");
-  const [selectedPoco, setSelectedPoco] = useState<string>("");
-  const [selectedTipoAmostra, setSelectedTipoAmostra] = useState<string>("");
-  const [selectedTipoAnalise, setSelectedTipoAnalise] = useState<string>("");
-  const [selectedAplicabilidade, setSelectedAplicabilidade] = useState<string>("");
-  const [selectedPeriodicidade, setSelectedPeriodicidade] = useState<string>("");
+  const [selectedInstalacao, setSelectedInstalacao] = useState<string>("all");
+  const [selectedCampo, setSelectedCampo] = useState<string>("all");
+  const [selectedPoco, setSelectedPoco] = useState<string>("all");
+  const [selectedTipoAmostra, setSelectedTipoAmostra] = useState<string>("all");
+  const [selectedTipoAnalise, setSelectedTipoAnalise] = useState<string>("all");
+  const [selectedAplicabilidade, setSelectedAplicabilidade] = useState<string>("all");
+  const [selectedPeriodicidade, setSelectedPeriodicidade] = useState<string>("all");
 
   const { toast } = useToast();
 
@@ -62,29 +62,20 @@ export default function ChemicalAnalysis() {
   });
 
   const { data: pocos } = useQuery({
-    queryKey: ["/api/wells"],
-    queryFn: () => api.getWells(),
+    queryKey: ["/api/pocos"],
+    queryFn: () => api.getPocos(),
   });
 
   // Filter collection plans based on search and filters
   const filteredPlans = planosColeta?.filter((plan: PlanoColeta) => {
     const matchesSearch = !searchTerm ||
-      plan.pontoMedicaoId.toString().includes(searchTerm) ||
-      plan.tag?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      plan.pontoAmostragem?.toLowerCase().includes(searchTerm.toLowerCase());
+      plan.pontoMedicaoId.toString().includes(searchTerm);
 
-    const matchesStatus = !selectedStatus || plan.status === selectedStatus;
-    const matchesInstalacao = !selectedInstalacao || plan.instalacaoId?.toString() === selectedInstalacao;
-    const matchesCampo = !selectedCampo || plan.campoId?.toString() === selectedCampo;
-    const matchesPoco = !selectedPoco || plan.pocoId?.toString() === selectedPoco;
-    const matchesTipoAmostra = !selectedTipoAmostra || plan.tipoAmostra === selectedTipoAmostra;
-    const matchesTipoAnalise = !selectedTipoAnalise || plan.tipoAnalise === selectedTipoAnalise;
-    const matchesAplicabilidade = !selectedAplicabilidade || plan.aplicabilidade === selectedAplicabilidade;
-    const matchesPeriodicidade = !selectedPeriodicidade || plan.periodicidade === selectedPeriodicidade;
+    const matchesStatus = !selectedStatus || selectedStatus === 'all' || plan.status === selectedStatus;
+    // Removed filters for fields that no longer exist in schema:
+    // instalacaoId, campoId, pocoId, tipoAmostra, tipoAnalise, aplicabilidade, periodicidade
 
-    return matchesSearch && matchesStatus && matchesInstalacao && matchesCampo &&
-           matchesPoco && matchesTipoAmostra && matchesTipoAnalise &&
-           matchesAplicabilidade && matchesPeriodicidade;
+    return matchesSearch && matchesStatus;
   }) || [];
 
   // Calculate summary statistics
@@ -171,24 +162,23 @@ export default function ChemicalAnalysis() {
   };
 
   const clearAdvancedFilters = () => {
-    setSelectedInstalacao("");
-    setSelectedCampo("");
-    setSelectedPoco("");
-    setSelectedTipoAmostra("");
-    setSelectedTipoAnalise("");
-    setSelectedAplicabilidade("");
-    setSelectedPeriodicidade("");
+    setSelectedInstalacao("all");
+    setSelectedCampo("all");
+    setSelectedPoco("all");
+    setSelectedTipoAmostra("all");
+    setSelectedTipoAnalise("all");
+    setSelectedAplicabilidade("all");
+    setSelectedPeriodicidade("all");
   };
 
-  const hasActiveAdvancedFilters = !!(
-    selectedInstalacao ||
-    selectedCampo ||
-    selectedPoco ||
-    selectedTipoAmostra ||
-    selectedTipoAnalise ||
-    selectedAplicabilidade ||
-    selectedPeriodicidade
-  );
+  const hasActiveAdvancedFilters =
+    selectedInstalacao !== 'all' ||
+    selectedCampo !== 'all' ||
+    selectedPoco !== 'all' ||
+    selectedTipoAmostra !== 'all' ||
+    selectedTipoAnalise !== 'all' ||
+    selectedAplicabilidade !== 'all' ||
+    selectedPeriodicidade !== 'all';
 
   // Calculate summary statistics using status field
   const stats = {
@@ -388,7 +378,7 @@ export default function ChemicalAnalysis() {
                             <SelectValue placeholder="Todas as instalações" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Todas</SelectItem>
+                            <SelectItem value="all">Todas</SelectItem>
                             {instalacoes?.map((inst: any) => (
                               <SelectItem key={inst.id} value={inst.id.toString()}>
                                 {inst.sigla} - {inst.nome}
@@ -405,7 +395,7 @@ export default function ChemicalAnalysis() {
                             <SelectValue placeholder="Todos os campos" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Todos</SelectItem>
+                            <SelectItem value="all">Todos</SelectItem>
                             {campos?.map((campo: any) => (
                               <SelectItem key={campo.id} value={campo.id.toString()}>
                                 {campo.nome}
@@ -422,7 +412,7 @@ export default function ChemicalAnalysis() {
                             <SelectValue placeholder="Todos os poços" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Todos</SelectItem>
+                            <SelectItem value="all">Todos</SelectItem>
                             {pocos?.map((poco: any) => (
                               <SelectItem key={poco.id} value={poco.id.toString()}>
                                 {poco.nome}
@@ -439,7 +429,7 @@ export default function ChemicalAnalysis() {
                             <SelectValue placeholder="Todos os tipos" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Todos</SelectItem>
+                            <SelectItem value="all">Todos</SelectItem>
                             <SelectItem value="gas-natural">Gás Natural</SelectItem>
                             <SelectItem value="oleo-cru">Óleo Cru</SelectItem>
                             <SelectItem value="condensado">Condensado</SelectItem>
@@ -457,7 +447,7 @@ export default function ChemicalAnalysis() {
                             <SelectValue placeholder="Todos os tipos" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Todos</SelectItem>
+                            <SelectItem value="all">Todos</SelectItem>
                             <SelectItem value="pvt">PVT</SelectItem>
                             <SelectItem value="cromatografia">Cromatografia</SelectItem>
                             <SelectItem value="bsw">BSW</SelectItem>
@@ -475,7 +465,7 @@ export default function ChemicalAnalysis() {
                             <SelectValue placeholder="Todas" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Todas</SelectItem>
+                            <SelectItem value="all">Todas</SelectItem>
                             <SelectItem value="fiscal">Fiscal</SelectItem>
                             <SelectItem value="apropriacao">Apropriação</SelectItem>
                             <SelectItem value="transferencia-custodia">Transferência de Custódia</SelectItem>
@@ -493,7 +483,7 @@ export default function ChemicalAnalysis() {
                             <SelectValue placeholder="Todas" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Todas</SelectItem>
+                            <SelectItem value="all">Todas</SelectItem>
                             <SelectItem value="diaria">Diária</SelectItem>
                             <SelectItem value="semanal">Semanal</SelectItem>
                             <SelectItem value="quinzenal">Quinzenal</SelectItem>
@@ -586,35 +576,35 @@ export default function ChemicalAnalysis() {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-muted-foreground">
                               <div>
                                 <p className="mb-1">
-                                  <strong>TAG:</strong> {plan.tag || 'N/A'}
+                                  <strong>Data Embarque:</strong> {plan.dataEmbarque || 'N/A'}
                                 </p>
                                 <p className="mb-1">
-                                  <strong>Instalação:</strong> {plan.instalacaoId ? instalacoes?.find(i => i.id === plan.instalacaoId)?.sigla || `ID ${plan.instalacaoId}` : 'N/A'}
+                                  <strong>Data Desembarque:</strong> {plan.dataDesembarque || 'N/A'}
                                 </p>
                                 <p className="mb-1">
-                                  <strong>Campo:</strong> {plan.campoId ? campos?.find(c => c.id === plan.campoId)?.nome || `ID ${plan.campoId}` : 'N/A'}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="mb-1">
-                                  <strong>Tipo de Amostra:</strong> {plan.tipoAmostra || 'N/A'}
-                                </p>
-                                <p className="mb-1">
-                                  <strong>Tipo de Análise:</strong> {plan.tipoAnalise || 'N/A'}
-                                </p>
-                                <p className="mb-1">
-                                  <strong>Aplicabilidade:</strong> {plan.aplicabilidade || 'N/A'}
+                                  <strong>Data Real Embarque:</strong> {plan.dataRealEmbarque || 'N/A'}
                                 </p>
                               </div>
                               <div>
                                 <p className="mb-1">
-                                  <strong>Ponto de Amostragem:</strong> {plan.pontoAmostragem || 'N/A'}
+                                  <strong>Validado Operação:</strong> {plan.validadoOperacao ? 'Sim' : 'Não'}
                                 </p>
                                 <p className="mb-1">
-                                  <strong>Periodicidade:</strong> {plan.periodicidade || 'N/A'}
+                                  <strong>Validado Laboratório:</strong> {plan.validadoLaboratorio ? 'Sim' : 'Não'}
                                 </p>
                                 <p className="mb-1">
-                                  <strong>Poço:</strong> {plan.pocoId ? pocos?.find(p => p.id === plan.pocoId)?.nome || `ID ${plan.pocoId}` : 'N/A'}
+                                  <strong>Cilindros Disponíveis:</strong> {plan.cilindrosDisponiveis ? 'Sim' : 'Não'}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="mb-1">
+                                  <strong>Embarque Realizado:</strong> {plan.embarqueRealizado ? 'Sim' : 'Não'}
+                                </p>
+                                <p className="mb-1">
+                                  <strong>Coleta Realizada:</strong> {plan.coletaRealizada ? 'Sim' : 'Não'}
+                                </p>
+                                <p className="mb-1">
+                                  <strong>Resultado Emitido:</strong> {plan.resultadoEmitido ? 'Sim' : 'Não'}
                                 </p>
                               </div>
                             </div>

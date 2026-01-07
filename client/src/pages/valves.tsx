@@ -23,9 +23,9 @@ export default function Valves() {
   const [editingValve, setEditingValve] = useState<Valvula | null>(null);
 
   // Advanced filters
-  const [selectedTipo, setSelectedTipo] = useState<string>("");
-  const [selectedClassePressao, setSelectedClassePressao] = useState<string>("");
-  const [selectedDiametroNominal, setSelectedDiametroNominal] = useState<string>("");
+  const [selectedTipo, setSelectedTipo] = useState<string>("all");
+  const [selectedClassePressao, setSelectedClassePressao] = useState<string>("all");
+  const [selectedDiametroNominal, setSelectedDiametroNominal] = useState<string>("all");
 
   const { toast } = useToast();
 
@@ -67,20 +67,20 @@ export default function Valves() {
       valve.finalidadeSistema?.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = !selectedStatus || selectedStatus === "all" || valve.statusOperacional === selectedStatus;
-    const matchesTipo = !selectedTipo || valve.tipoValvula === selectedTipo;
-    const matchesClasse = !selectedClassePressao || valve.classePressaoDiametro === selectedClassePressao;
-    const matchesDiametro = !selectedDiametroNominal || valve.diametroNominal === selectedDiametroNominal;
+    const matchesTipo = !selectedTipo || selectedTipo === 'all' || valve.tipoValvula === selectedTipo;
+    const matchesClasse = !selectedClassePressao || selectedClassePressao === 'all' || valve.classePressaoDiametro === selectedClassePressao;
+    const matchesDiametro = !selectedDiametroNominal || selectedDiametroNominal === 'all' || valve.diametroNominal?.toString() === selectedDiametroNominal;
 
     return matchesSearch && matchesStatus && matchesTipo && matchesClasse && matchesDiametro;
   });
 
   const clearAdvancedFilters = () => {
-    setSelectedTipo("");
-    setSelectedClassePressao("");
-    setSelectedDiametroNominal("");
+    setSelectedTipo("all");
+    setSelectedClassePressao("all");
+    setSelectedDiametroNominal("all");
   };
 
-  const hasActiveAdvancedFilters = !!(selectedTipo || selectedClassePressao || selectedDiametroNominal);
+  const hasActiveAdvancedFilters = selectedTipo !== 'all' || selectedClassePressao !== 'all' || selectedDiametroNominal !== 'all';
 
   // Status functions
   const getStatusBadge = (status: string) => {
@@ -286,7 +286,7 @@ export default function Valves() {
                       <SelectValue placeholder="Todos os tipos" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="gaveta">Gaveta</SelectItem>
                       <SelectItem value="esfera">Esfera</SelectItem>
                       <SelectItem value="globo">Globo</SelectItem>
@@ -304,7 +304,7 @@ export default function Valves() {
                       <SelectValue placeholder="Todas as classes" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todas</SelectItem>
+                      <SelectItem value="all">Todas</SelectItem>
                       <SelectItem value="150">150</SelectItem>
                       <SelectItem value="300">300</SelectItem>
                       <SelectItem value="600">600</SelectItem>
@@ -322,7 +322,7 @@ export default function Valves() {
                       <SelectValue placeholder="Todos os diâmetros" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="50mm">50mm</SelectItem>
                       <SelectItem value="75mm">75mm</SelectItem>
                       <SelectItem value="100mm">100mm</SelectItem>

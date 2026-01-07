@@ -48,8 +48,8 @@ export default function MeasurementPoints() {
   const [activeTab, setActiveTab] = useState("list");
 
   // Advanced filters
-  const [selectedClassificacao, setSelectedClassificacao] = useState<string>("");
-  const [selectedTipoMedicao, setSelectedTipoMedicao] = useState<string>("");
+  const [selectedClassificacao, setSelectedClassificacao] = useState<string>("all");
+  const [selectedTipoMedicao, setSelectedTipoMedicao] = useState<string>("all");
 
   const { toast } = useToast();
 
@@ -94,18 +94,18 @@ export default function MeasurementPoints() {
     const matchesPolo = !selectedPolo || selectedPolo === 'all' || point.poloId === parseInt(selectedPolo);
     const matchesInstalacao = !selectedInstalacao || selectedInstalacao === 'all' || point.instalacaoId === parseInt(selectedInstalacao);
     const matchesStatus = !selectedStatus || selectedStatus === 'all' || point.status === selectedStatus;
-    const matchesClassificacao = !selectedClassificacao || point.classificacao === selectedClassificacao;
-    const matchesTipoMedicao = !selectedTipoMedicao || point.tipoMedidorPrimario === selectedTipoMedicao;
+    const matchesClassificacao = !selectedClassificacao || selectedClassificacao === 'all' || point.classificacao === selectedClassificacao;
+    const matchesTipoMedicao = !selectedTipoMedicao || selectedTipoMedicao === 'all' || point.tipoMedidorPrimario === selectedTipoMedicao;
 
     return matchesSearch && matchesPolo && matchesInstalacao && matchesStatus && matchesClassificacao && matchesTipoMedicao;
   }) || [];
 
   const clearAdvancedFilters = () => {
-    setSelectedClassificacao("");
-    setSelectedTipoMedicao("");
+    setSelectedClassificacao("all");
+    setSelectedTipoMedicao("all");
   };
 
-  const hasActiveAdvancedFilters = !!(selectedClassificacao || selectedTipoMedicao);
+  const hasActiveAdvancedFilters = selectedClassificacao !== 'all' || selectedTipoMedicao !== 'all';
 
   const handleEdit = (point: PontoMedicao) => {
     setEditingPoint(point);
@@ -265,10 +265,10 @@ export default function MeasurementPoints() {
 
             <Select value={selectedPolo} onValueChange={setSelectedPolo}>
               <SelectTrigger>
-                <SelectValue placeholder="Todos os Polos" />
+                <SelectValue placeholder="Todos os Locais" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Polos</SelectItem>
+                <SelectItem value="all">Todos os Locais</SelectItem>
                 {polos?.map((polo: Polo) => (
                   <SelectItem key={polo.id} value={polo.id.toString()}>
                     {polo.sigla} - {polo.nome}
@@ -318,7 +318,7 @@ export default function MeasurementPoints() {
                       <SelectValue placeholder="Todas as classificações" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todas</SelectItem>
+                      <SelectItem value="all">Todas</SelectItem>
                       <SelectItem value="fiscal">Fiscal</SelectItem>
                       <SelectItem value="apropriacao">Apropriação</SelectItem>
                       <SelectItem value="operacional">Operacional</SelectItem>
@@ -333,7 +333,7 @@ export default function MeasurementPoints() {
                       <SelectValue placeholder="Todos os tipos" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="vazao">Vazão</SelectItem>
                       <SelectItem value="pressao">Pressão</SelectItem>
                       <SelectItem value="temperatura">Temperatura</SelectItem>

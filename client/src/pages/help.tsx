@@ -29,38 +29,38 @@ export default function Help() {
   const prerequisitesFlow = [
     {
       step: 1,
-      title: "Polos",
+      title: "Locais",
       icon: <Flame className="w-5 h-5" />,
-      description: "Primeiro, cadastre os polos (regiões geográficas)",
+      description: "Primeiro, cadastre os locais (regiões geográficas)",
       fields: ["Nome", "Sigla"],
-      example: "Polo de Búzios (BUZ)"
+      example: "Local de Búzios (BUZ)"
     },
     {
       step: 2,
       title: "Campos",
       icon: <MapPin className="w-5 h-5" />,
-      description: "Cadastre os campos vinculados aos polos",
-      fields: ["Nome", "Sigla", "Polo"],
-      example: "Campo de Búzios vinculado ao Polo BUZ",
-      requires: ["Polos"]
+      description: "Cadastre os campos vinculados aos locais",
+      fields: ["Nome", "Sigla", "Local"],
+      example: "Campo de Búzios vinculado ao Local BUZ",
+      requires: ["Locais"]
     },
     {
       step: 3,
       title: "Instalações",
       icon: <Building2 className="w-5 h-5" />,
       description: "Cadastre as instalações (FPSOs, plataformas)",
-      fields: ["Nome", "Sigla", "Polo"],
+      fields: ["Nome", "Sigla", "Local"],
       example: "FPSO Búzios V",
-      requires: ["Polos"]
+      requires: ["Locais"]
     },
     {
       step: 4,
       title: "Equipamentos",
       icon: <Wrench className="w-5 h-5" />,
       description: "Cadastre os equipamentos de medição",
-      fields: ["TAG", "Nome", "Tipo", "Fabricante", "Polo", "Instalação"],
+      fields: ["TAG", "Nome", "Tipo", "Fabricante", "Local", "Instalação"],
       example: "PO-GAS-001-BUZ - Placa de Orifício",
-      requires: ["Polos", "Instalações"]
+      requires: ["Locais", "Instalações"]
     },
     {
       step: 5,
@@ -78,7 +78,7 @@ export default function Help() {
       title: "Equipamentos",
       icon: <Wrench className="w-5 h-5" />,
       requiredFields: [
-        { name: "TAG", description: "Identificação única do equipamento", example: "PO-GAS-001-BUZ", rules: "Formato: [TIPO]-[FLUIDO]-[NUM]-[POLO]" },
+        { name: "TAG", description: "Identificação única do equipamento", example: "PO-GAS-001-BUZ", rules: "Formato: [TIPO]-[FLUIDO]-[NUM]-[LOCAL]" },
         { name: "Nome", description: "Nome descritivo do equipamento", example: "Placa Orifício Medição Gás Principal" },
         { name: "Número de Série", description: "Número de série do fabricante", example: "PO001-2024" },
         { name: "Tipo", description: "Tipo do equipamento", example: "Placa de Orifício, Trecho Reto, Válvula" },
@@ -86,7 +86,7 @@ export default function Help() {
         { name: "Modelo", description: "Modelo específico", example: "PO-DN200-Beta065" }
       ],
       optionalFields: [
-        { name: "Polo", description: "Polo onde está instalado", requires: "Cadastro de Polos" },
+        { name: "Local", description: "Local onde está instalado", requires: "Cadastro de Locais" },
         { name: "Instalação", description: "Instalação onde está localizado", requires: "Cadastro de Instalações" },
         { name: "Faixa de Medição", description: "Faixa mínima e máxima de operação" },
         { name: "Unidade", description: "Unidade de medição (m³/h, bar, etc.)" },
@@ -324,8 +324,8 @@ export default function Help() {
                 </CardHeader>
                 <CardContent>
                   <ol className="text-sm space-y-2">
-                    <li>1. Cadastrar <strong>Polos</strong> (regiões)</li>
-                    <li>2. Cadastrar <strong>Campos</strong> vinculados aos polos</li>
+                    <li>1. Cadastrar <strong>Locais</strong> (regiões)</li>
+                    <li>2. Cadastrar <strong>Campos</strong> vinculados aos locais</li>
                     <li>3. Cadastrar <strong>Instalações</strong> (FPSOs/plataformas)</li>
                     <li>4. Cadastrar <strong>Equipamentos</strong> principais</li>
                     <li>5. Cadastrar <strong>Pontos de Medição</strong></li>
@@ -363,7 +363,7 @@ export default function Help() {
                   <ol className="text-sm space-y-2">
                     <li>1. <strong>Baixar Template</strong> na página desejada</li>
                     <li>2. Preencher dados no Excel seguindo exemplos</li>
-                    <li>3. Verificar pré-requisitos (polos, instalações)</li>
+                    <li>3. Verificar pré-requisitos (locais, instalações)</li>
                     <li>4. Fazer <strong>Upload</strong> do arquivo</li>
                     <li>5. Verificar mensagens de erro/sucesso</li>
                   </ol>
@@ -379,7 +379,7 @@ export default function Help() {
                 </CardHeader>
                 <CardContent>
                   <ul className="text-sm space-y-2">
-                    <li>• <strong>Equipamento não aparece:</strong> Verificar se polo/instalação estão cadastrados</li>
+                    <li>• <strong>Equipamento não aparece:</strong> Verificar se local/instalação estão cadastrados</li>
                     <li>• <strong>Erro no import:</strong> Verificar formato do template e pré-requisitos</li>
                     <li>• <strong>Calibração não salva:</strong> Verificar se equipamento existe</li>
                     <li>• <strong>Notificação não funciona:</strong> Verificar data de calibração</li>

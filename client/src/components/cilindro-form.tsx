@@ -143,7 +143,7 @@ export default function GestaoForm() {
                   name="poloId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Polo *</FormLabel>
+                      <FormLabel>Local *</FormLabel>
                       <Select 
                         onValueChange={(value) => {
                           field.onChange(parseInt(value));
@@ -154,7 +154,7 @@ export default function GestaoForm() {
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Selecione o polo" />
+                            <SelectValue placeholder="Selecione o local" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -547,7 +547,7 @@ export function CilindrosTable() {
           <TableHeader>
             <TableRow>
               <TableHead>ID</TableHead>
-              <TableHead>Polo</TableHead>
+              <TableHead>Local</TableHead>
               <TableHead>Unidade</TableHead>
               <TableHead>Poços Teste</TableHead>
               <TableHead>Qtd. Cilindros</TableHead>

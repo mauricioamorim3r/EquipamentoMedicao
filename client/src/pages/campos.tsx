@@ -100,11 +100,11 @@ function CampoForm({ campo, polos, onClose, onSuccess }: CampoFormProps) {
           name="poloId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Polo *</FormLabel>
+              <FormLabel>Local *</FormLabel>
               <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
                 <FormControl>
                   <SelectTrigger data-testid="select-polo">
-                    <SelectValue placeholder="Selecione o polo" />
+                    <SelectValue placeholder="Selecione o local" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -432,10 +432,10 @@ export default function Campos() {
 
             <Select value={selectedPolo} onValueChange={setSelectedPolo}>
               <SelectTrigger data-testid="polo-filter">
-                <SelectValue placeholder="Todos os Polos" />
+                <SelectValue placeholder="Todos os Locais" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Polos</SelectItem>
+                <SelectItem value="all">Todos os Locais</SelectItem>
                 {polos.map((polo: Polo) => (
                   <SelectItem key={polo.id} value={polo.id.toString()}>
                     {polo.nome}
@@ -520,7 +520,7 @@ export default function Campos() {
 
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm text-muted-foreground">
                           <div>
-                            <p className="font-medium text-foreground">Polo: {polo?.nome || 'N/A'}</p>
+                            <p className="font-medium text-foreground">Local: {polo?.nome || 'N/A'}</p>
                             <p>Empresa: {campo.empresa || 'N/A'}</p>
                           </div>
                           <div>

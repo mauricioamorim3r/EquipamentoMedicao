@@ -16,15 +16,15 @@ import type { PlacaOrificio } from "@shared/schema";
 
 export default function OrificePlates() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedEquipment, setSelectedEquipment] = useState<string>("");
+  const [selectedEquipment, setSelectedEquipment] = useState<string>("all");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState(false);
   const [editingPlate, setEditingPlate] = useState<PlacaOrificio | null>(null);
 
   // Advanced filters
-  const [selectedDiametro, setSelectedDiametro] = useState<string>("");
-  const [selectedMaterial, setSelectedMaterial] = useState<string>("");
-  const [selectedTipoPlaca, setSelectedTipoPlaca] = useState<string>("");
+  const [selectedDiametro, setSelectedDiametro] = useState<string>("all");
+  const [selectedMaterial, setSelectedMaterial] = useState<string>("all");
+  const [selectedTipoPlaca, setSelectedTipoPlaca] = useState<string>("all");
 
   const { toast } = useToast();
 
@@ -46,21 +46,21 @@ export default function OrificePlates() {
       placa.material?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       placa.numeroSerie?.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesEquipment = !selectedEquipment || placa.equipamentoId.toString() === selectedEquipment;
-    const matchesDiametro = !selectedDiametro || placa.diametroInterno?.toString() === selectedDiametro;
-    const matchesMaterial = !selectedMaterial || placa.material === selectedMaterial;
-    const matchesTipo = !selectedTipoPlaca || placa.tipo === selectedTipoPlaca;
+    const matchesEquipment = !selectedEquipment || selectedEquipment === 'all' || placa.equipamentoId.toString() === selectedEquipment;
+    const matchesDiametro = !selectedDiametro || selectedDiametro === 'all' || placa.diametroOrificio20c?.toString() === selectedDiametro;
+    const matchesMaterial = !selectedMaterial || selectedMaterial === 'all' || placa.material === selectedMaterial;
+    // Removed 'tipo' filter - field does not exist in schema
 
-    return matchesSearch && matchesEquipment && matchesDiametro && matchesMaterial && matchesTipo;
+    return matchesSearch && matchesEquipment && matchesDiametro && matchesMaterial;
   }) || [];
 
   const clearAdvancedFilters = () => {
-    setSelectedDiametro("");
-    setSelectedMaterial("");
-    setSelectedTipoPlaca("");
+    setSelectedDiametro("all");
+    setSelectedMaterial("all");
+    setSelectedTipoPlaca("all");
   };
 
-  const hasActiveAdvancedFilters = !!(selectedDiametro || selectedMaterial || selectedTipoPlaca);
+  const hasActiveAdvancedFilters = selectedDiametro !== 'all' || selectedMaterial !== 'all' || selectedTipoPlaca !== 'all';
 
   const getInspectionStatusBadge = (dataInspecao?: string) => {
     if (!dataInspecao) {
@@ -276,7 +276,7 @@ export default function OrificePlates() {
                       <SelectValue placeholder="Todos os diâmetros" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="50">50mm</SelectItem>
                       <SelectItem value="75">75mm</SelectItem>
                       <SelectItem value="100">100mm</SelectItem>
@@ -295,7 +295,7 @@ export default function OrificePlates() {
                       <SelectValue placeholder="Todos os materiais" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="aco-inox-304">Aço Inox 304</SelectItem>
                       <SelectItem value="aco-inox-316">Aço Inox 316</SelectItem>
                       <SelectItem value="aco-carbono">Aço Carbono</SelectItem>
@@ -312,7 +312,7 @@ export default function OrificePlates() {
                       <SelectValue placeholder="Todos os tipos" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="concentrica">Concêntrica</SelectItem>
                       <SelectItem value="excentrica">Excêntrica</SelectItem>
                       <SelectItem value="segmental">Segmental</SelectItem>

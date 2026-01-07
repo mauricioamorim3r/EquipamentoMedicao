@@ -13,7 +13,7 @@ import type { Polo, Instalacao } from "@shared/schema";
 
 const wellTestSchema = z.object({
   pocoId: z.string().min(1, "Poço é obrigatório"),
-  poloId: z.string().min(1, "Polo é obrigatório"),
+  poloId: z.string().min(1, "Local é obrigatório"),
   instalacaoId: z.string().min(1, "Instalação é obrigatória"),
   dataTeste: z.string().min(1, "Data do teste é obrigatória"),
   tipoTeste: z.string().min(1, "Tipo de teste é obrigatório"),
@@ -192,11 +192,11 @@ export default function WellTestCompleteForm({
             name="poloId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Polo *</FormLabel>
+                <FormLabel>Local *</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione o polo" />
+                      <SelectValue placeholder="Selecione o local" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>

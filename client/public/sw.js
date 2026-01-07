@@ -1,7 +1,7 @@
 // Service Worker para SGM - Sistema de Gestão Metrológica
 // Versão: 2.0.0
 
-const VERSION = 'v20251007-297981';
+const VERSION = 'v20260106-916199';
 const CACHE_NAME = `sgm-${VERSION}`;
 const RUNTIME_CACHE = `sgm-runtime-${VERSION}`;
 

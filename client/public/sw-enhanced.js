@@ -1,5 +1,5 @@
 // Enhanced Service Worker for PWA support
-const VERSION = 'v20251007-297981';
+const VERSION = 'v20260106-916199';
 const CACHE_NAME = `sgm-equipamento-medicao-${VERSION}`;
 const STATIC_CACHE = `sgm-static-${VERSION}`;
 const DYNAMIC_CACHE = `sgm-dynamic-${VERSION}`;
@@ -64,6 +64,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // Ignore non-http(s) schemes (e.g. chrome-extension://) and cross-origin requests.
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return;
+  }
+  if (url.origin !== self.location.origin) {
+    return;
+  }
 
   // Handle API requests - Network First
   if (request.url.includes('/api/')) {

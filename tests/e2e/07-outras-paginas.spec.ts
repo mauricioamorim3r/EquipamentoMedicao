@@ -7,7 +7,7 @@ test.describe('Outras Páginas do Sistema', () => {
     const instalacoesLink = page.locator('a[href*="instalac"]');
     if (await instalacoesLink.count() > 0) {
       await instalacoesLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(1000);
       
       await expect(page).toHaveURL(/\/instalacoes/);
@@ -20,7 +20,7 @@ test.describe('Outras Páginas do Sistema', () => {
     const placasLink = page.locator('a[href*="placa"], a[href*="orifice"]');
     if (await placasLink.count() > 0) {
       await placasLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(1000);
       
       await expect(page).toHaveURL(/\/placas|\/orifice/);
@@ -33,7 +33,7 @@ test.describe('Outras Páginas do Sistema', () => {
     const notifLink = page.locator('a[href*="notifica"]');
     if (await notifLink.count() > 0) {
       await notifLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(1000);
       
       await expect(page).toHaveURL(/\/notificacoes/);
@@ -46,7 +46,7 @@ test.describe('Outras Páginas do Sistema', () => {
     const reportLink = page.locator('a[href*="relatorio"]');
     if (await reportLink.count() > 0) {
       await reportLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(1000);
       
       await expect(page).toHaveURL(/\/relatorios/);
@@ -59,7 +59,7 @@ test.describe('Outras Páginas do Sistema', () => {
     const pontosLink = page.locator('a[href*="pontos-medicao"]');
     if (await pontosLink.count() > 0) {
       await pontosLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(1000);
       
       await expect(page).toHaveURL(/\/pontos-medicao/);
@@ -72,7 +72,7 @@ test.describe('Outras Páginas do Sistema', () => {
     const valvulasLink = page.locator('a[href*="valvulas"], a[href*="valves"]');
     if (await valvulasLink.count() > 0) {
       await valvulasLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(1000);
       
       await expect(page).toHaveURL(/\/valvulas|\/valves/);
@@ -85,7 +85,7 @@ test.describe('Outras Páginas do Sistema', () => {
     const quimicaLink = page.locator('a[href*="quimica"], a[href*="chemical"]');
     if (await quimicaLink.count() > 0) {
       await quimicaLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(1000);
     }
   });

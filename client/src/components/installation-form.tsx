@@ -14,7 +14,7 @@ import type { Instalacao, Polo, Campo } from "@shared/schema";
 const installationSchema = z.object({
   nome: z.string().min(1, "Nome é obrigatório"),
   sigla: z.string().min(1, "Sigla é obrigatória"),
-  poloId: z.string().min(1, "Polo é obrigatório"),
+  poloId: z.string().min(1, "Local é obrigatório"),
   campoId: z.string().optional(),
   tipo: z.string().optional(),
   situacao: z.string().optional(),
@@ -183,11 +183,11 @@ export default function InstallationForm({ installation, onSuccess, onCancel }: 
               name="poloId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Polo *</FormLabel>
+                  <FormLabel>Local *</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecionar polo" />
+                        <SelectValue placeholder="Selecionar local" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { upload } from "./upload";
+import fs from "fs";
 import {
   exportToExcel,
   exportEquipmentReport,
@@ -160,6 +161,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/instalacoes/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      if (!Number.isFinite(id)) {
+        return res.status(400).json({ error: "Invalid instalacao id" });
+      }
       const instalacao = await storage.getInstalacao(id);
       if (!instalacao) {
         return res.status(404).json({ error: "Instalacao not found" });
@@ -205,9 +209,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       await storage.deleteInstalacao(id);
       res.status(204).send();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error deleting instalacao:", error);
-      res.status(500).json({ error: "Internal server error" });
+
+      // Check for foreign key constraint violation
+      if (error.code === '23503') {
+        return res.status(409).json({
+          error: "Não é possível excluir esta instalação pois existem equipamentos, pontos de medição ou outros registros vinculados a ela. Remova os vínculos primeiro."
+        });
+      }
+
+      res.status(500).json({ error: "Erro ao excluir instalação" });
     }
   });
 
@@ -240,6 +252,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/equipamentos/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      if (!Number.isFinite(id)) {
+        return res.status(400).json({ error: "Invalid equipamento id" });
+      }
       const equipamento = await storage.getEquipamento(id);
       if (!equipamento) {
         return res.status(404).json({ error: "Equipamento not found" });
@@ -571,9 +586,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       await storage.deletePontoMedicao(id);
       res.status(204).send();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error deleting ponto medicao:", error);
-      res.status(500).json({ error: "Internal server error" });
+
+      // Check for foreign key constraint violation
+      if (error.code === '23503') {
+        return res.status(409).json({
+          error: "Não é possível excluir este ponto de medição pois existem planos de coleta, controles de incerteza ou outros registros vinculados a ele. Remova os vínculos primeiro."
+        });
+      }
+
+      res.status(500).json({ error: "Erro ao excluir ponto de medição" });
     }
   });
 
@@ -1808,8 +1831,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Nenhum arquivo enviado" });
       }
 
-      // Parse Excel file
-      const parseResult = parseImportedFile(req.file.buffer, template);
+      let parseResult: ReturnType<typeof parseImportedFile>;
+      try {
+        const fileBuffer = req.file.buffer ?? (req.file.path ? await fs.promises.readFile(req.file.path) : undefined);
+        if (!fileBuffer) {
+          return res.status(400).json({ error: "Não foi possível ler o arquivo enviado" });
+        }
+
+        // Parse Excel file
+        parseResult = parseImportedFile(fileBuffer, template);
+      } finally {
+        // Best-effort cleanup for diskStorage uploads (also on parse errors)
+        if (req.file.path) {
+          fs.promises.unlink(req.file.path).catch(() => undefined);
+        }
+      }
 
       // If validation mode, return results without saving
       if (req.query.validate === "true") {

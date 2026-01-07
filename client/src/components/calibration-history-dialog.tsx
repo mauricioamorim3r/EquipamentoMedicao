@@ -180,10 +180,10 @@ export default function CalibrationHistoryDialog({
                     )}
                   </div>
 
-                  {item.observacao && (
+                  {item.observacoes && (
                     <div className="mt-4 p-3 bg-muted/50 rounded-md">
                       <p className="text-sm text-muted-foreground mb-1">Observações:</p>
-                      <p className="text-sm">{item.observacao}</p>
+                      <p className="text-sm">{item.observacoes}</p>
                     </div>
                   )}
                 </CardContent>

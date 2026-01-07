@@ -6,25 +6,28 @@ import {
   medidoresPrimarios, planoColetas, analisesQuimicas, gestaoCilindros, analisesFisicoQuimicasGenerica,
   analisesCromatografia, analisesPvt, valvulas, controleIncertezas, incertezaLimites, sistemaNotificacoes,
   certificadosCalibração, execucaoCalibracoes, lacresFisicos, lacresEletronicos, controleLacres,
-  type User, type InsertUser, type Polo, type InsertPolo, type Campo, type InsertCampo,
-  type Instalacao, type InsertInstalacao, type Equipamento, type InsertEquipamento,
-  type PontoMedicao, type InsertPontoMedicao, type PlanoCalibracão, type InsertPlanoCalibracão,
-  type CalendarioCalibracao, type InsertCalendarioCalibracao,
-  type CadastroPoço, type InsertCadastroPoço,
-  type PlacaOrificio, type InsertPlacaOrificio, type TrechoReto, type InsertTrechoReto,
-  type PlanoColeta, type InsertPlanoColeta,
-  type AnaliseQuimica, type InsertAnaliseQuimica, type GestaoCilindro, type InsertGestaoCilindro,
-  type AnaliseFqGenerica, type InsertAnaliseFqGenerica,
-  type AnaliseCromatografia, type InsertAnaliseCromatografia,
-  type AnalisePvt, type InsertAnalisePvt,
-  type Valvula, type InsertValvula,
-  type ControleIncerteza, type InsertControleIncerteza, type IncertezaLimite,
-  type InsertIncertezaLimite, type SistemaNotificacao, type InsertSistemaNotificacao,
-  type CertificadoCalibracao, type CertificadoCalibracaoWithEquipamento, type InsertCertificadoCalibracao,
-  type ExecucaoCalibracao, type ExecucaoCalibracaoWithEquipamento, type InsertExecucaoCalibracao,
-  type LacreFisico, type InsertLacreFisico,
-  type LacreEletronico, type InsertLacreEletronico,
-  type ControleLacre, type InsertControleLacre
+} from "./schema";
+
+import type {
+  User, InsertUser, Polo, InsertPolo, Campo, InsertCampo,
+  Instalacao, InsertInstalacao, Equipamento, InsertEquipamento,
+  PontoMedicao, InsertPontoMedicao, PlanoCalibracão, InsertPlanoCalibracão,
+  CalendarioCalibracao, InsertCalendarioCalibracao,
+  CadastroPoço, InsertCadastroPoço,
+  PlacaOrificio, InsertPlacaOrificio, TrechoReto, InsertTrechoReto,
+  PlanoColeta, InsertPlanoColeta,
+  AnaliseQuimica, InsertAnaliseQuimica, GestaoCilindro, InsertGestaoCilindro,
+  AnaliseFqGenerica, InsertAnaliseFqGenerica,
+  AnaliseCromatografia, InsertAnaliseCromatografia,
+  AnalisePvt, InsertAnalisePvt,
+  Valvula, InsertValvula,
+  ControleIncerteza, InsertControleIncerteza, IncertezaLimite,
+  InsertIncertezaLimite, SistemaNotificacao, InsertSistemaNotificacao,
+  CertificadoCalibracao, CertificadoCalibracaoWithEquipamento, InsertCertificadoCalibracao,
+  ExecucaoCalibracao, ExecucaoCalibracaoWithEquipamento, InsertExecucaoCalibracao,
+  LacreFisico, InsertLacreFisico,
+  LacreEletronico, InsertLacreEletronico,
+  ControleLacre, InsertControleLacre
 } from "@shared/schema";
 
 export interface IStorage {
@@ -379,12 +382,41 @@ export class Storage implements IStorage {
   }
 
   async getEquipamentosWithCalibrationStatus(): Promise<any[]> {
-    return await db.select({
-      id: equipamentos.id,
-      tag: equipamentos.tag,
-      nome: equipamentos.nome,
-      status: equipamentos.status,
-    }).from(equipamentos).orderBy(asc(equipamentos.tag));
+    const results = await db
+      .select({
+        // Equipamento fields
+        id: equipamentos.id,
+        numeroSerie: equipamentos.numeroSerie,
+        tag: equipamentos.tag,
+        nome: equipamentos.nome,
+        tipo: equipamentos.tipo,
+        modelo: equipamentos.modelo,
+        fabricante: equipamentos.fabricante,
+        unidadeMedida: equipamentos.unidadeMedida,
+        resolucao: equipamentos.resolucao,
+        faixaMinEquipamento: equipamentos.faixaMinEquipamento,
+        faixaMaxEquipamento: equipamentos.faixaMaxEquipamento,
+        instalacaoId: equipamentos.instalacaoId,
+        poloId: equipamentos.poloId,
+        classificacao: equipamentos.classificacao,
+        frequenciaCalibracao: equipamentos.frequenciaCalibracao,
+        statusOperacional: equipamentos.statusOperacional,
+        status: equipamentos.status,
+        createdAt: equipamentos.createdAt,
+        updatedAt: equipamentos.updatedAt,
+        // Calibration fields
+        dataProximaCalibracão: planoCalibracoes.dataProximaCalibracão,
+        dataUltimaCalibracão: planoCalibracoes.dataUltimaCalibracão,
+        diasParaVencer: planoCalibracoes.diasParaVencer,
+        statusCalibracao: planoCalibracoes.statusCalibracao,
+        certificadoCalibracão: planoCalibracoes.certificadoCalibracão,
+        laboratorio: planoCalibracoes.laboratorio,
+      })
+      .from(equipamentos)
+      .leftJoin(planoCalibracoes, eq(equipamentos.id, planoCalibracoes.equipamentoId))
+      .orderBy(asc(equipamentos.tag));
+
+    return results;
   }
 
   // Pontos de Medição
@@ -433,7 +465,7 @@ export class Storage implements IStorage {
   }
 
   async updatePlanoCalibracão(id: number, plano: Partial<InsertPlanoCalibracão>): Promise<PlanoCalibracão> {
-    const result = await db.update(planoCalibracoes).set(plano).where(eq(planoCalibracoes.id, id)).returning();
+    const result = await db.update(planoCalibracoes).set(plano as any).where(eq(planoCalibracoes.id, id)).returning();
     return result[0];
   }
 

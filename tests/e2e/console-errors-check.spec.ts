@@ -83,8 +83,7 @@ test.describe('VERIFICAÇÃO DE ERROS NO CONSOLE', () => {
 
       // Navegar para a página
       console.log(`\n🔍 Verificando: ${pageInfo.name} (${pageInfo.path})`);
-      await page.goto(pageInfo.path);
-      await page.waitForLoadState('networkidle');
+      await page.goto(pageInfo.path, { waitUntil: 'domcontentloaded' });
 
       // Aguardar um tempo para capturar erros assíncronos
       await page.waitForTimeout(3000);

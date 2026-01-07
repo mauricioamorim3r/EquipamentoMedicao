@@ -109,8 +109,71 @@ export default function CalibrationHistory() {
   };
 
   const exportHistory = (equipmentId?: number) => {
-    // TODO: Implement export functionality
-    console.log("Export history for:", equipmentId || "all");
+    const escapeCsv = (value: unknown) => {
+      if (value === null || value === undefined) return "";
+      const str = String(value);
+      if (/[\n\r,\"]/g.test(str)) {
+        return `"${str.replace(/\"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const rows = (certificados || [])
+      .filter((c: CertificadoCalibracaoWithEquipamento) => !equipmentId || c.equipamentoId === equipmentId)
+      .sort((a: CertificadoCalibracaoWithEquipamento, b: CertificadoCalibracaoWithEquipamento) =>
+        new Date(b.dataCertificado).getTime() - new Date(a.dataCertificado).getTime()
+      );
+
+    const header = [
+      "equipamentoId",
+      "tag",
+      "nome",
+      "numeroSerie",
+      "numeroCertificado",
+      "revisaoCertificado",
+      "dataCertificado",
+      "statusCertificado",
+      "laboratorio",
+      "responsavelTecnico",
+      "ordemCertificado",
+      "certificadoPath",
+    ];
+
+    const lines = [header.join(",")].concat(
+      rows.map((c: CertificadoCalibracaoWithEquipamento) => {
+        const isoDate = c.dataCertificado ? new Date(c.dataCertificado).toISOString().split("T")[0] : "";
+        return [
+          escapeCsv(c.equipamentoId),
+          escapeCsv((c as any).tagEquipamento || (c as any).tag || ""),
+          escapeCsv((c as any).nomeEquipamento || (c as any).nome || ""),
+          escapeCsv((c as any).numeroSerieEquipamento || (c as any).numeroSerie || ""),
+          escapeCsv(c.numeroCertificado),
+          escapeCsv(c.revisaoCertificado || ""),
+          escapeCsv(isoDate),
+          escapeCsv(c.statusCertificado || ""),
+          escapeCsv(c.laboratorio || ""),
+          escapeCsv(c.responsavelTecnico || ""),
+          escapeCsv(c.ordemCertificado ?? ""),
+          escapeCsv(c.certificadoPath || ""),
+        ].join(",");
+      })
+    );
+
+    const equipment = equipmentId ? equipamentos?.find((e: any) => e.id === equipmentId) : null;
+    const filename = equipment
+      ? `historico_calibracoes_${equipment.tag || equipmentId}.csv`
+      : "historico_calibracoes.csv";
+
+    const csvContent = "\uFEFF" + lines.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
   };
 
   return (

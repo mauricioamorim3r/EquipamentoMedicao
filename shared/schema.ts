@@ -1098,16 +1098,6 @@ export const insertPontoMedicaoSchema = z.object({
   situacaoOperacional: z.string().optional(),
   status: z.string().optional(),
 });
-export const insertPlanoCalibracaoSchema = z.object({
-  equipamentoId: z.number(),
-  aplicabilidade: z.string().optional(),
-  fluido: z.string().optional(),
-  pontoMedicao: z.string().optional(),
-  localCalibracao: z.string().optional(),
-  diasParaAlertar: z.number().optional(),
-  frequenciaCalibracaoMeses: z.number().optional(),
-  status: z.string().optional(),
-});
 export const insertCadastroPocoSchema = z.object({
   nome: z.string(),
   poloId: z.number(),
@@ -1268,8 +1258,20 @@ export const insertCalendarioCalibracaoSchema = z.object({
   certificadoPath: z.string().optional(),
   status: z.string().optional(),
 });
-export const insertHistoricoCalibracaoSchema = createInsertSchema(historicoCalibracoes);
-export const insertCertificadoCalibracaoSchema = createInsertSchema(certificadosCalibração);
+export const insertPlanoCalibracaoSchema = createInsertSchema(planoCalibracoes).extend({
+  dataUltimaCalibracão: z.coerce.date().optional(),
+  dataProximaCalibracão: z.coerce.date().optional(),
+});
+
+export const insertHistoricoCalibracaoSchema = createInsertSchema(historicoCalibracoes).extend({
+  dataCalibracão: z.coerce.date(),
+  dataPenultimoCertificado: z.coerce.date().optional(),
+  dataAntepenultimoCertificado: z.coerce.date().optional(),
+});
+
+export const insertCertificadoCalibracaoSchema = createInsertSchema(certificadosCalibração).extend({
+  dataCertificado: z.coerce.date(),
+});
 export const insertExecucaoCalibracaoSchema = z.object({
   equipamentoId: z.number(),
   aplicabilidade: z.string().optional(),

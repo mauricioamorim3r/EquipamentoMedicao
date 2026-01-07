@@ -196,11 +196,11 @@ export default function WellForm({ well, onClose, onSuccess }: WellFormProps) {
               name="poloId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Polo *</FormLabel>
+                  <FormLabel>Local *</FormLabel>
                   <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
                     <FormControl>
                       <SelectTrigger data-testid="select-polo">
-                        <SelectValue placeholder="Selecionar polo" />
+                        <SelectValue placeholder="Selecionar local" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

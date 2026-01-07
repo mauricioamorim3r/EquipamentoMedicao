@@ -9,19 +9,19 @@ test.describe('Navegação e Acessibilidade', () => {
     
     // Equipamentos
     await page.click('text=Equipamentos');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await expect(page).toHaveURL(/\/equipamentos/);
     
     // Calibrações
     await page.click('text=Calibrações');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await expect(page).toHaveURL(/\/calibracoes/);
     
     // Execução de Calibrações
     const execucaoLink = page.locator('a[href*="execucao"]');
     if (await execucaoLink.count() > 0) {
       await execucaoLink.first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
     }
   });
 
@@ -43,7 +43,7 @@ test.describe('Navegação e Acessibilidade', () => {
     });
     
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
     
     // Filtrar erros conhecidos que não são críticos
@@ -73,7 +73,7 @@ test.describe('Navegação e Acessibilidade', () => {
     
     for (const pagePath of pages) {
       await page.goto(pagePath);
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       
       // Verificar se há um título principal
       const heading = page.locator('h1, h2').first();

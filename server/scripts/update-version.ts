@@ -35,19 +35,37 @@ function updateServiceWorker(filePath: string, version: string) {
     let content = fs.readFileSync(filePath, 'utf-8');
     
     // Atualizar versão no Service Worker
-    const versionRegex = /const VERSION = ['"`]v\d+['"`];/;
     const newVersionLine = `const VERSION = '${version}';`;
-    
-    if (versionRegex.test(content)) {
-      content = content.replace(versionRegex, newVersionLine);
+
+    const lines = content.split('\n');
+    const versionLineRegex = /^\s*const VERSION = ['"`]v[0-9-]+['"`];\s*$/;
+
+    let replaced = false;
+    let foundAny = false;
+    const updatedLines = lines.flatMap((line) => {
+      if (versionLineRegex.test(line)) {
+        foundAny = true;
+        if (!replaced) {
+          replaced = true;
+          return [newVersionLine];
+        }
+        // Remove any duplicated VERSION declarations
+        return [];
+      }
+      return [line];
+    });
+
+    if (foundAny) {
+      content = updatedLines.join('\n');
     } else {
       // Se não encontrar o padrão, adicionar após os comentários iniciais
-      const lines = content.split('\n');
-      const insertIndex = lines.findIndex(line => line.includes('const CACHE_NAME') || line.includes('const STATIC_CACHE'));
+      const insertIndex = updatedLines.findIndex(
+        (line) => line.includes('const CACHE_NAME') || line.includes('const STATIC_CACHE')
+      );
       if (insertIndex > 0) {
-        lines.splice(insertIndex, 0, newVersionLine);
-        content = lines.join('\n');
+        updatedLines.splice(insertIndex, 0, newVersionLine);
       }
+      content = updatedLines.join('\n');
     }
     
     fs.writeFileSync(filePath, content, 'utf-8');

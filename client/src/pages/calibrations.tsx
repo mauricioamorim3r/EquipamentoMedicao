@@ -33,7 +33,33 @@ export default function Calibrations() {
   const [selectedCalibration, setSelectedCalibration] = useState<CalendarioCalibracao | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
+  const [isCertificateDialogOpen, setIsCertificateDialogOpen] = useState(false);
+  const [certificateEquipment, setCertificateEquipment] = useState<any | null>(null);
+  const [certificateFile, setCertificateFile] = useState<File | null>(null);
+
   const { toast } = useToast();
+
+  const certificateSchema = z.object({
+    numeroCertificado: z.string().min(1, "Informe o número do certificado"),
+    dataCertificado: z.string().min(1, "Informe a data do certificado"),
+    revisaoCertificado: z.string().optional(),
+    statusCertificado: z.enum(["valido", "vencido", "cancelado"]).optional(),
+    laboratorio: z.string().optional(),
+    responsavelTecnico: z.string().optional(),
+  });
+  type CertificateFormValues = z.infer<typeof certificateSchema>;
+
+  const certificateForm = useForm<CertificateFormValues>({
+    resolver: zodResolver(certificateSchema),
+    defaultValues: {
+      numeroCertificado: "",
+      dataCertificado: new Date().toISOString().split("T")[0],
+      revisaoCertificado: "",
+      statusCertificado: "valido",
+      laboratorio: "",
+      responsavelTecnico: "",
+    },
+  });
 
   const { data: calibrationStats, isLoading: statsLoading } = useQuery({
     queryKey: ["/api/calibracoes/stats"],
@@ -130,10 +156,61 @@ export default function Calibrations() {
     setIsScheduleDialogOpen(true);
   };
 
-  const handleUploadCertificate = () => {
-    // TODO: Implement certificate upload functionality
-    console.log("Upload certificate clicked");
+  const openCertificateDialog = (equipment: any) => {
+    setCertificateEquipment(equipment);
+    setCertificateFile(null);
+    certificateForm.reset({
+      numeroCertificado: "",
+      dataCertificado: new Date().toISOString().split("T")[0],
+      revisaoCertificado: "",
+      statusCertificado: "valido",
+      laboratorio: "",
+      responsavelTecnico: "",
+    });
+    setIsCertificateDialogOpen(true);
   };
+
+  const createCertificateMutation = useMutation({
+    mutationFn: async (values: CertificateFormValues) => {
+      if (!certificateEquipment) {
+        throw new Error("Nenhum equipamento selecionado");
+      }
+      if (!certificateFile) {
+        throw new Error("Selecione um arquivo PDF do certificado");
+      }
+
+      const uploadResult = await api.uploadCertificadoCalibracao(certificateFile);
+      return api.createCertificadoCalibracao({
+        equipamentoId: certificateEquipment.id,
+        numeroCertificado: values.numeroCertificado,
+        revisaoCertificado: values.revisaoCertificado || undefined,
+        dataCertificado: values.dataCertificado,
+        statusCertificado: values.statusCertificado || "valido",
+        certificadoPath: uploadResult.path,
+        laboratorio: values.laboratorio || undefined,
+        responsavelTecnico: values.responsavelTecnico || undefined,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso",
+        description: "Certificado enviado e registrado com sucesso",
+      });
+      setIsCertificateDialogOpen(false);
+      setCertificateEquipment(null);
+      setCertificateFile(null);
+      queryClient.invalidateQueries({ queryKey: ["/api/certificados-calibracao"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/equipamentos/with-calibration"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/calibracoes/stats"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro",
+        description: error?.message || "Erro ao enviar certificado",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleEquipmentSchedule = (equipment: any) => {
     setSelectedCalibration(null);
@@ -264,10 +341,10 @@ export default function Calibrations() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Select value={selectedPolo} onValueChange={setSelectedPolo}>
                   <SelectTrigger data-testid="filter-polo">
-                    <SelectValue placeholder="Todos os Polos" />
+                    <SelectValue placeholder="Todos os Locais" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos os Polos</SelectItem>
+                    <SelectItem value="all">Todos os Locais</SelectItem>
                     {polos?.map((polo: any) => (
                       <SelectItem key={polo.id} value={polo.id.toString()}>
                         {polo.sigla} - {polo.nome}
@@ -371,7 +448,7 @@ export default function Calibrations() {
                             </td>
                             <td className="py-3">
                               <div className="text-xs font-mono">
-                                {equipment.certificado || 'N/A'}
+                                {equipment.certificadoCalibracão || 'N/A'}
                               </div>
                             </td>
                             <td className="py-3">
@@ -387,6 +464,7 @@ export default function Calibrations() {
                                   variant="ghost" 
                                   size="sm"
                                   data-testid={`button-upload-${equipment.id}`}
+                                  onClick={() => openCertificateDialog(equipment)}
                                 >
                                   <Upload className="w-3 h-3" />
                                 </Button>
@@ -481,6 +559,140 @@ export default function Calibrations() {
               queryClient.invalidateQueries({ queryKey: ["/api/calendario-calibracoes"] });
             }}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* Certificate Upload Dialog */}
+      <Dialog open={isCertificateDialogOpen} onOpenChange={setIsCertificateDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Upload de Certificado</DialogTitle>
+            <DialogDescription>
+              {certificateEquipment ? `${certificateEquipment.tag} - ${certificateEquipment.nome}` : "Selecione um equipamento"}
+            </DialogDescription>
+          </DialogHeader>
+
+          <Form {...certificateForm}>
+            <form
+              onSubmit={certificateForm.handleSubmit((values) => createCertificateMutation.mutate(values))}
+              className="space-y-4"
+            >
+              <div className="space-y-2">
+                <FormLabel>Arquivo (PDF)</FormLabel>
+                <Input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => setCertificateFile(e.target.files?.[0] || null)}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={certificateForm.control}
+                  name="numeroCertificado"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Número do Certificado</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={certificateForm.control}
+                  name="dataCertificado"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data do Certificado</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={certificateForm.control}
+                  name="revisaoCertificado"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Revisão</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={certificateForm.control}
+                  name="statusCertificado"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Status</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value || "valido"}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="valido">Válido</SelectItem>
+                          <SelectItem value="vencido">Vencido</SelectItem>
+                          <SelectItem value="cancelado">Cancelado</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={certificateForm.control}
+                name="laboratorio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Laboratório</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={certificateForm.control}
+                name="responsavelTecnico"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Responsável Técnico</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end space-x-2">
+                <Button type="button" variant="outline" onClick={() => setIsCertificateDialogOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={createCertificateMutation.isPending}>
+                  {createCertificateMutation.isPending ? "Enviando..." : "Enviar"}
+                </Button>
+              </div>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

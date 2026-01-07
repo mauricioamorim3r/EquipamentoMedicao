@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Dashboard', () => {
   test('deve carregar o dashboard corretamente', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     
     // Aguardar carregamento dos dados
     await page.waitForTimeout(2000);
@@ -20,9 +20,9 @@ test.describe('Dashboard', () => {
     expect(await numbers.count()).toBeGreaterThan(0);
   });
 
-  test('deve exibir gráfico de distribuição por polo', async ({ page }) => {
+  test('deve exibir gráfico de distribuição por local', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     
     // Aguardar carregamento dos dados
     await page.waitForTimeout(3000);
@@ -35,9 +35,8 @@ test.describe('Dashboard', () => {
     const hasNumbers = await page.locator('text=/\\d+/').count() > 0;
     expect(hasNumbers).toBeTruthy();
     
-    // Verificar se há elementos relacionados a polos
-    const hasPolo = await page.locator('text=/Polo|Búzios|Marlim/i').count() > 0;
-    expect(hasPolo).toBeTruthy();
+    // Verificar se o card/título de distribuição está presente
+    await expect(page.locator('text=/Distribuição por (Locais|Local)/i').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('deve navegar para equipamentos ao clicar no menu', async ({ page }) => {

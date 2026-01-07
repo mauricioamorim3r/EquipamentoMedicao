@@ -44,7 +44,7 @@ export default function Installations() {
   const [activeTab, setActiveTab] = useState("list");
 
   // Advanced filters
-  const [selectedTipoInstalacao, setSelectedTipoInstalacao] = useState<string>("");
+  const [selectedTipoInstalacao, setSelectedTipoInstalacao] = useState<string>("all");
 
   const { toast } = useToast();
 
@@ -89,16 +89,16 @@ export default function Installations() {
     const matchesPolo = !selectedPolo || selectedPolo === 'all' || installation.poloId === parseInt(selectedPolo);
     const matchesCampo = !selectedCampo || selectedCampo === 'all' || installation.campoId === parseInt(selectedCampo);
     const matchesTipo = !selectedTipo || selectedTipo === 'all' || installation.tipo === selectedTipo;
-    const matchesTipoInstalacao = !selectedTipoInstalacao || installation.tipo === selectedTipoInstalacao;
+    const matchesTipoInstalacao = !selectedTipoInstalacao || selectedTipoInstalacao === 'all' || installation.tipo === selectedTipoInstalacao;
 
     return matchesSearch && matchesPolo && matchesCampo && matchesTipo && matchesTipoInstalacao;
   }) || [];
 
   const clearAdvancedFilters = () => {
-    setSelectedTipoInstalacao("");
+    setSelectedTipoInstalacao("all");
   };
 
-  const hasActiveAdvancedFilters = !!selectedTipoInstalacao;
+  const hasActiveAdvancedFilters = selectedTipoInstalacao !== 'all';
 
   const handleEdit = (installation: Instalacao) => {
     setEditingInstallation(installation);
@@ -246,10 +246,10 @@ export default function Installations() {
 
             <Select value={selectedPolo} onValueChange={setSelectedPolo}>
               <SelectTrigger>
-                <SelectValue placeholder="Todos os Polos" />
+                <SelectValue placeholder="Todos os Locais" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Polos</SelectItem>
+                <SelectItem value="all">Todos os Locais</SelectItem>
                 {polos?.map((polo: Polo) => (
                   <SelectItem key={polo.id} value={polo.id.toString()}>
                     {polo.sigla} - {polo.nome}
@@ -300,7 +300,7 @@ export default function Installations() {
                       <SelectValue placeholder="Todos os tipos" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos</SelectItem>
+                      <SelectItem value="all">Todos</SelectItem>
                       <SelectItem value="plataforma">Plataforma</SelectItem>
                       <SelectItem value="fpso">FPSO</SelectItem>
                       <SelectItem value="manifold">Manifold</SelectItem>
@@ -360,7 +360,7 @@ export default function Installations() {
                         <TableHead>Sigla</TableHead>
                         <TableHead>Nome</TableHead>
                         <TableHead>Tipo</TableHead>
-                        <TableHead>Polo</TableHead>
+                        <TableHead>Local</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Cap. Petróleo</TableHead>
                         <TableHead>Cap. Gás</TableHead>
@@ -459,7 +459,7 @@ export default function Installations() {
                       </div>
                       
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Polo:</span>
+                        <span className="text-sm text-muted-foreground">Local:</span>
                         <span className="text-sm font-medium">
                           {polos?.find((p: Polo) => p.id === installation.poloId)?.sigla || 'N/A'}
                         </span>
